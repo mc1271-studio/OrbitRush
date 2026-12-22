@@ -7,6 +7,7 @@ import {once} from 'node:events';
 const fixture=process.argv.includes('--fixture');
 const secret=()=>randomBytes(32).toString('hex'), admin=secret();
 const origin='https://mock.orbit.test', inbox=new Map(),messages=[];
+let outboundCalls=0;
 const mf=new Miniflare(convertV4MiniflareOptions({
   host:'127.0.0.1',port:fixture?18771:0,modules:['worker','shared','auth','race'].map(name=>({type:'ESModule',path:'src/'+name+'.mjs'})),
   compatibilityDate:'2026-06-01',d1Databases:{DB:'orbit-test'},
@@ -17,6 +18,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({
     RESEND_API_KEY:secret(),MAIL_FROM:'help@example.test',FEEDBACK_TO:'inbox@example.test'
   },
   async outboundService(req){
+    outboundCalls++;
     const url=new URL(req.url);
     if(url.hostname==='api.resend.com'){
       const mail=await req.json();
@@ -119,6 +121,43 @@ async function testOAuth(){
     return answer;
   };
   for(const provider of ['google','microsoft']){
+    const pending=await (await run('/v1/oauth/start',{provider})).json();
+    const next=await run('/v1/oauth/continue'+new URL(pending.url).search,null,{'Sec-Fetch-Site':'same-origin'});
+    assert.equal(next.status,302);
+    const verifier=next.headers.get('Set-Cookie').split(';')[0];
+    const state=new URL(next.headers.get('Location')).searchParams.get('state');
+    const denied='/v1/oauth/callback/'+provider+'?error=access_denied&error_description=do_not_reflect&state='+state;
+    const before=outboundCalls;
+    const wrongProvider=denied.replace('/'+provider+'?',provider==='google'?'/microsoft?':'/google?');
+    for(const [path,headers,status] of [
+      [denied,{},400],
+      [denied,{cookie:'__Host-orbit='+secret()},401],
+      [denied.replace(state,secret()),{cookie:verifier},401],
+      [denied.replace(state,'bad'),{cookie:verifier},400],
+      [wrongProvider,{cookie:verifier},401],
+      [denied+'&state='+state,{cookie:verifier},400],
+      [denied+'&code=fake',{cookie:verifier},400]
+    ]) {
+      const refusal=await run(path,null,headers);
+      assert.equal(refusal.status,status);
+      assert.equal(refusal.headers.get('Set-Cookie'),null);
+    }
+    const stillWaiting=await run('/v1/oauth/poll',{device:pending.device});
+    assert.deepEqual(await stillWaiting.json(),{pending:true});
+    const cancelled=await run(denied,null,{cookie:verifier});
+    assert.equal(cancelled.status,200);
+    assert.match(cancelled.headers.get('Set-Cookie'),/^__Host-orbit=;.*Max-Age=0/);
+    const html=await cancelled.text();
+    assert.match(html,/已取消登录/);
+    assert.match(html,/Sign-in cancelled/);
+    assert.doesNotMatch(html,/do_not_reflect/);
+    const closed=await run('/v1/oauth/poll',{device:pending.device});
+    assert.equal(closed.status,401);
+    assert.deepEqual(await closed.json(),{error:'expired'});
+    assert.equal((await run(denied,null,{cookie:verifier})).status,401);
+    const late='/v1/oauth/callback/'+provider+'?code=fake&state='+state;
+    assert.equal((await run(late,null,{cookie:verifier})).status,401);
+    assert.equal(outboundCalls,before);
     const start=await run('/v1/oauth/start',{provider});
     assert.equal(start.status,200);
     const {url,device}=await start.json();
@@ -141,7 +180,7 @@ async function testOAuth(){
     assert.match((await done.json()).token,/^[a-f0-9]{64}$/);
     assert.equal((await run('/v1/oauth/poll',{device})).status,401);
   }
-  console.log('PASS mocked Google/Microsoft exchange, PKCE challenge, cookie and single-use checks');
+  console.log('PASS mocked Google/Microsoft exchange, PKCE challenge, cookie, bound cancellation, rejection and single-use checks');
 }
 async function splitRace(url,group,call) {
   const peers=[], started=[], lobbies=[];

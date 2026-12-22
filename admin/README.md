@@ -1,10 +1,10 @@
-# OrbitAdmin 1.2.1 · 举报管理
+# OrbitAdmin 1.2.2 · 举报管理
 
 供运营者使用。独立的 C# Windows Forms 客户端面向 64 位 Windows 和 .NET Framework 4.8。运行 `Build-Admin.cmd` 编译。请保留同级的 `cloud` 源码目录和锁文件。首次设置另需 Windows PowerShell 5.1 和 Node.js 24 或更高版本。
 
 ## 首次设置
 
-1. 如果已配置 `ADMIN_KEY`，直接启动 `OrbitAdmin-1.2.1.exe` 并在密码框中输入原密钥。手动输入仅本次有效，不会保存到磁盘。
+1. 如果已配置 `ADMIN_KEY`，直接启动 `OrbitAdmin-1.2.2.exe` 并在密码框中输入原密钥。手动输入仅本次有效，不会保存到磁盘。
 2. 如果还没有管理密钥，在运营者本人使用的 Windows 账户中运行 `Initialize-Admin.cmd`。下载的脚本可能受系统策略限制。请先核对来源及代码，再按组织策略允许脚本运行。设置过程无需 Windows 管理员权限。
 3. 脚本在缺少 Wrangler 时用相邻的 `cloud/package-lock.json` 执行 `npm ci`，调用本地 Wrangler。已有 OAuth 会话可直接使用，缺少会话时在浏览器登录 Cloudflare。请勿设置覆盖 OAuth 的 API 密钥或令牌环境变量。
 4. 脚本核对活动区域 `mc1271.dpdns.org` 以及 `play.mc1271.dpdns.org` 对应的生产 Worker `orbitrush-api`。本机文件或云端同名密钥已存在时会停止。Cloudflare 密钥写入接口也能更新已有值，**首次设置只运行一份，期间暂停其他电脑的初始化、服务部署和密钥变更**。脚本会在写入前再次检查云端。
@@ -21,7 +21,7 @@
 
 Build with `Build-Admin.cmd` on Windows x64 with .NET Framework 4.8. Keep the sibling `cloud` directory and its package lock. One-time enrollment requires Windows PowerShell 5.1 and Node.js 24 or later.
 
-1. If the Worker already has an `ADMIN_KEY`, enter that key manually in the masked field of `OrbitAdmin-1.2.1.exe`. Manual entries last for this session only.
+1. If the Worker already has an `ADMIN_KEY`, enter that key manually in the masked field of `OrbitAdmin-1.2.2.exe`. Manual entries last for this session only.
 2. For a new service, review the scripts and run `Initialize-Admin.cmd` under the operator’s private Windows account. Follow your organization’s policy on downloaded scripts. No elevation is needed. The script installs missing dependencies with `npm ci` and runs the project’s Wrangler. Use an existing Cloudflare OAuth session or complete the browser login. Remove environment-based authentication overrides first.
 3. Enrollment checks the active `mc1271.dpdns.org` zone, exact production binding of `play.mc1271.dpdns.org` to `orbitrush-api`, and the Worker secret inventory. Existing local records and existing remote keys stop setup. **Use a single operator and pause competing deployments or secret edits.** Cloudflare’s secret PUT can update an existing value. A second inventory check helps detect concurrent changes.
 4. The script first saves a fresh 32-byte random key with Windows current-user DPAPI at `%LOCALAPPDATA%\MC1271\OrbitRushAdmin\admin.dpapi`, then registers it over HTTPS. Keep this file private and out of source control. Start the tool as the same Windows user. Refresh to verify the masked key.
@@ -44,3 +44,5 @@ Refresh lists the latest 100 reports. Use the previous batch button for older it
 请核对显示的字段名。只在确认后写入未配置的完整组合。没有匹配的字段或组合不完整时会停止。云端某组中已有任意字段会跳过该组。部署时避免并发更新。中途断网请在 Cloudflare 检查是否有部分成功的配置。设置后应实际验证登录和投递。
 
 For optional providers, run `Configure-Providers.cmd` on a trusted operator PC with a locally unlocked JSON file. Use only credentials approved for this game. Match the callback URLs in the cloud guide. Review the names before submitting. Incomplete or unsupported layouts require manual configuration. Confirm delivery and provider sign-in after provisioning.
+
+配置导入要求云端已设置 PUBLIC_ORIGIN。邮箱验证码还需要 OTP_SECRET，建议投递还需要 FEEDBACK_TO。若一对字段只写入了一个，再次导入会跳过这组，请在 Cloudflare 的对应 Worker 中单独补齐缺少的字段。禁止使用同一密钥同时充当多个用途。

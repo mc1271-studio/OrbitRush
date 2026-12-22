@@ -26,6 +26,7 @@ type PilotInfo struct {
 	Avatar int    `json:"avatar"`
 }
 type CloudReply struct {
+	ServiceFlags
 	PilotInfo
 	Token, URL, Device, Error, Key string
 	Pending                        bool
@@ -33,6 +34,7 @@ type CloudReply struct {
 	Save                           json.RawMessage
 }
 type cloudResult struct {
+	services   ServiceFlags
 	kind, fail string
 	data       CloudReply
 	profile    Profile
@@ -43,6 +45,8 @@ type pilotFile struct {
 	Profile  Profile
 }
 type cloudDesk struct {
+	services                          ServiceFlags
+	keyUnsaved                        bool
 	recovery, importKey               string
 	showUntil                         int
 	user                              PilotInfo
@@ -169,6 +173,10 @@ func cloudRequest(ctx context.Context, method, path, token string, body any) (Cl
 	}
 	err = dec.Decode(&x)
 	switch {
+	case resp.StatusCode == 503 && (x.Error == "provider_unavailable" || x.Error == "email_unavailable"):
+		return x, "providerOff"
+	case resp.StatusCode == 401 && path == "oauth/poll":
+		return x, "expired"
 	case resp.StatusCode == 403 && x.Error == "banned":
 		return x, "banned"
 	case resp.StatusCode == 429 && strings.HasPrefix(path, "orbit/"):
@@ -205,6 +213,11 @@ func (g *Game) request(kind, method, path string, body any) {
 	token := d.token
 	go func() {
 		defer cancel()
+		services, fail := checkProvider(ctx, kind, body)
+		if fail != "" || kind == "health" {
+			ch <- cloudResult{kind: kind, fail: fail, services: services}
+			return
+		}
 		x, fail := cloudRequest(ctx, method, path, token, body)
 		if fail == "" && kind == "oauth" {
 			u, e := url.Parse(x.URL)
@@ -243,7 +256,7 @@ func (g *Game) request(kind, method, path string, body any) {
 				}
 			}
 		}
-		ch <- cloudResult{kind: kind, data: x, fail: fail}
+		ch <- cloudResult{kind: kind, data: x, fail: fail, services: services}
 	}()
 }
 func decodeCloud(b json.RawMessage) (Profile, bool) {
@@ -327,6 +340,16 @@ func (g *Game) pollCloud() {
 			return
 		}
 		g.stopJob()
+		if ev.services.OK || ev.kind == "health" {
+			d.services = ev.services
+		}
+		if ev.kind == "health" {
+			g.enterDesk(ServicePage)
+			if ev.fail != "" {
+				g.notify(ev.fail)
+			}
+			return
+		}
 		if ev.fail != "" {
 			if g.logged() && (ev.fail == "expired" || ev.fail == "banned") {
 				g.signOut()
@@ -359,8 +382,9 @@ func (g *Game) pollCloud() {
 			d.recovery = secret
 			if ev.kind != "orbit-login" {
 				if err := storeOrbitKey(g.keyPath(), secret); err != nil {
+					d.keyUnsaved = true
 					g.enterDesk(OrbitPage)
-					g.notify("orbitInvalid")
+					g.notify("localKeyError")
 				}
 			}
 		case "sendCode":

@@ -1,4 +1,4 @@
-// Orbit Rush 1.2.1 moderation client. Windows Forms / .NET Framework 4.8.
+// Orbit Rush 1.2.2 moderation client. Windows Forms / .NET Framework 4.8.
 // No administrator privileges on Windows, enrolled operators use per-user DPAPI.
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
 [assembly: AssemblyProduct("Orbit Rush Moderation")]
 [assembly: AssemblyCompany("MC1271 STUDIO")]
 
@@ -41,6 +41,7 @@ sealed class OrbitAdmin : Form {
  long cursor=0;
  bool busy=false;
  [STAThread] static void Main(){
+  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
   Application.EnableVisualStyles();
   Application.SetCompatibleTextRenderingDefault(false);
   Application.Run(new OrbitAdmin());
@@ -55,7 +56,7 @@ sealed class OrbitAdmin : Form {
   }else c.ForeColor=Color.FromArgb(184,218,238);
  }
  public OrbitAdmin(){
-  Text="Orbit Rush   /   举报管理     1.2.1";Font=new Font("Microsoft YaHei UI",10);
+  Text="Orbit Rush   /   举报管理     1.2.2";Font=new Font("Microsoft YaHei UI",10);
   BackColor=Color.FromArgb(8,20,37);ClientSize=new Size(965,670);
   AutoScaleMode=AutoScaleMode.Dpi;StartPosition=FormStartPosition.CenterScreen;
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;

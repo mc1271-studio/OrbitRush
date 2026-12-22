@@ -22,6 +22,7 @@ const (
 	LanguagePage
 	OrbitPage
 	ImportPage
+	ServicePage
 )
 
 var regions = []string{"auto", "apac", "weur", "enam"}
@@ -86,7 +87,9 @@ func (g *Game) deskInput(in Input) {
 			g.openHub()
 		case ImportPage:
 			g.openPass()
-		case EmailPage:
+		case EmailPage, ServicePage:
+			d.code = ""
+			d.email = ""
 			g.enterDesk(Welcome)
 		case LetterPage:
 			g.enterDesk(d.backScene)
@@ -220,6 +223,8 @@ func (g *Game) deskAction(i, dir int) {
 			g.openLanguages()
 		case 6:
 			g.openLobby()
+		case 8:
+			g.checkConnection()
 		case 7:
 			g.openPass()
 		}
@@ -229,6 +234,12 @@ func (g *Game) deskAction(i, dir int) {
 			g.save()
 		}
 		g.enterDesk(d.backScene)
+	case ServicePage:
+		if i == 0 {
+			g.checkConnection()
+		} else {
+			g.enterDesk(Welcome)
+		}
 	case EmailPage:
 		switch i {
 		case 1:
@@ -244,6 +255,8 @@ func (g *Game) deskAction(i, dir int) {
 			}
 			g.request("login", "POST", "email/verify", map[string]string{"email": strings.TrimSpace(d.email), "code": d.code})
 		case 4:
+			d.email = ""
+			d.code = ""
 			g.enterDesk(Welcome)
 		}
 	case ProfilePage:
@@ -373,7 +386,9 @@ func (g *Game) deskButtons() []Button {
 	}
 	switch g.scene {
 	case Welcome:
-		a = []Button{{83, 307, 430, 57, t("enterNow")}, {305, 378, 208, 48, t("signup")}, {83, 439, 208, 47, "Google"}, {305, 439, 208, 47, "Microsoft"}, {83, 500, 430, 47, t("pilot") + "  /  " + d.user.Name}, {1025, 40, 190, 43, languages[g.Lang]}, {83, 560, 430, 44, t("lan")}, {83, 378, 208, 48, "Orbit ID"}}
+		a = []Button{{83, 307, 430, 57, t("enterNow")}, {305, 378, 208, 48, t("signup")}, {83, 439, 208, 47, "Google"}, {305, 439, 208, 47, "Microsoft"}, {83, 500, 430, 47, t("pilot") + "  /  " + d.user.Name}, {1025, 40, 190, 43, languages[g.Lang]}, {83, 560, 430, 44, t("lan")}, {83, 378, 208, 48, "Orbit ID"}, {83, 616, 430, 44, t("networkRetry")}}
+	case ServicePage:
+		half(535, t("networkRetry"), t("back"))
 	case OrbitPage, ImportPage:
 		return g.passButtons()
 	case LanguagePage:
@@ -452,7 +467,7 @@ func (g *Game) drawDesk() {
 		u.fit(1195, 645, 17, 504, white, "L   /   "+t("language")+"       F11   /   "+t("full"), 1)
 	} else {
 		u.darken()
-		key := map[int]string{PilotHub: "account", EmailPage: "signup", ProfilePage: "pilot", WorldPage: "public", SearchPage: "pendingRace", LetterPage: "feedback", ConflictPage: "conflict", PlayersPage: "players", LanguagePage: "language"}[g.scene]
+		key := map[int]string{PilotHub: "account", EmailPage: "signup", ProfilePage: "pilot", WorldPage: "public", SearchPage: "pendingRace", LetterPage: "feedback", ConflictPage: "conflict", PlayersPage: "players", LanguagePage: "language", ServicePage: "accountMethod"}[g.scene]
 		if g.scene == LetterPage && d.target.ID != "" {
 			key = "report"
 		}
@@ -465,6 +480,8 @@ func (g *Game) drawDesk() {
 			u.tile(300, 145, 680, 490, 17, ink, 182)
 		}
 		switch g.scene {
+		case ServicePage:
+			g.drawServices()
 		case OrbitPage, ImportPage:
 			g.drawPass()
 		case EmailPage:

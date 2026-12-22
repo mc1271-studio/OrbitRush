@@ -113,7 +113,16 @@ export async function oauth(env,ip,request,url,data) {
   const opts=options(env,provider,origin);
   const verifier=(request.headers.get('Cookie')||'').split(/;\s*/).find(v=>v.startsWith(cookieName+'='))?.split('=')[1];
   const state=q.get('state'), code=q.get('code');
-  expect(tokenOK(verifier) && tokenOK(state) && code && code.length<=8192,400,'oauth_cancelled');
+  expect(tokenOK(verifier) && tokenOK(state) && q.getAll('state').length===1,400,'oauth_cancelled');
+  if(q.has('error')) {
+    // Consume only the pending device bound to this provider, state and browser.
+    // A denied callback must never reach an upstream token exchange or allow a later login.
+    expect(!q.has('code') && q.getAll('error').length===1 && q.get('error'),400,'oauth_cancelled');
+    const removed=await stmt(env,'DELETE FROM devices WHERE state=? AND cookie=? AND provider=? AND expires>? AND principal IS NULL RETURNING digest',await digest(state),await digest(verifier),provider,now()).first();
+    expect(removed,401,'expired');
+    return page('<h1>已取消登录</h1><p>未登录游戏。你可以关闭此页，返回星环疾航重试或以游客身份游玩。</p><p lang="en">Sign-in cancelled. You can close this page and return to Orbit Rush to try again or play as a guest.</p>',{'Set-Cookie':cookie('')});
+  }
+  expect(code && code.length<=8192 && q.getAll('code').length===1,400,'oauth_cancelled');
   const row=await stmt(env,'UPDATE devices SET state=NULL,cookie=NULL WHERE state=? AND cookie=? AND provider=? AND expires>? RETURNING digest',await digest(state),await digest(verifier),provider,now()).first();
   expect(row,401,'expired');
   const tokenResp=await fetch(opts.token,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),body:new URLSearchParams({

@@ -89,15 +89,19 @@ function Get-OrbitSettings($cfg) {
     return $values
 }
 
-function Test-OrbitAdminPresent {
+function Get-OrbitSecretList {
     $list = Invoke-OrbitCloud $secretRoute
     if ($list.result -isnot [array] -or $list.result_info.total_pages -gt 1 -or
         $list.result_info.total_count -gt $list.result.Count) { throw 'Incomplete Worker secret inventory' }
     foreach ($item in $list.result) {
         if ([string]::IsNullOrWhiteSpace($item.name)) { throw 'Invalid secret inventory' }
-        if ($item.name -eq 'ADMIN_KEY') { return $true }
     }
-    return $false
+    return $list
+}
+
+function Test-OrbitAdminPresent {
+    $list = Get-OrbitSecretList
+    return ($list.result.name -contains 'ADMIN_KEY')
 }
 
 try {
@@ -171,7 +175,7 @@ try {
         if ($cfg.PSObject.Properties['PUBLIC_ORIGIN'] -and $cfg.PUBLIC_ORIGIN -cne 'https://play.mc1271.dpdns.org') { throw 'Different project' }
         $values = Get-OrbitSettings $cfg
         if (-not $values.Count) { throw 'No entries' }
-        $existing = (Invoke-OrbitCloud $secretRoute).result
+        $existing = (Get-OrbitSecretList).result
         if ($existing -isnot [array]) { throw 'Check secrets' }
         $pending = @()
         foreach ($prefix in @('GOOGLE_','MICROSOFT_','RESEND_')) {
@@ -188,7 +192,7 @@ try {
         if ([Windows.Forms.MessageBox]::Show($note,'Orbit Rush',[Windows.Forms.MessageBoxButtons]::YesNo,[Windows.Forms.MessageBoxIcon]::Question,[Windows.Forms.MessageBoxDefaultButton]::Button2) -ne [Windows.Forms.DialogResult]::Yes) { return }
         foreach ($field in $pending) {
             $phase = "setting $field (check Worker settings for partial updates)"
-            $fresh = (Invoke-OrbitCloud $secretRoute).result
+            $fresh = (Get-OrbitSecretList).result
             if ($fresh -isnot [array] -or $fresh.name -contains $field) { throw 'Concurrent update' }
             $payload = ConvertTo-Json -Compress -InputObject @{name=$field;type='secret_text';text=$values[$field]}
             $saved = Invoke-OrbitCloud $secretRoute $payload

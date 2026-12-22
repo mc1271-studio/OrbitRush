@@ -83,9 +83,10 @@ func TestNetworkScreens(t *testing.T) {
 			continue
 		}
 		g.Lang = lang
-		for _, scene := range []int{Welcome, Home, EmailPage, ProfilePage, PilotHub, LanguagePage, WorldPage, LetterPage, ConflictPage, PlayersPage, OrbitPage, ImportPage} {
+		for _, scene := range []int{Welcome, Home, EmailPage, ProfilePage, PilotHub, LanguagePage, WorldPage, LetterPage, ConflictPage, PlayersPage, OrbitPage, ImportPage, ServicePage} {
 			g.enterDesk(scene)
 			g.clock = 32
+			g.desk.services = ServiceFlags{OK: true, Orbit: true}
 			g.desk.syncStatus = "synced"
 			im := g.Draw()
 			if p := os.Getenv("SCREEN_DIR"); p != "" {

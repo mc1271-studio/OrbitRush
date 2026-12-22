@@ -105,7 +105,11 @@ func (g *Game) drawPass() {
 		u.fit(640, 541, 17, 604, amber, t("orbitKeep"), 0)
 		return
 	}
-	u.fit(640, 205, 18, 576, amber, t("orbitKeep"), 0)
+	hint := "orbitKeep"
+	if d.keyUnsaved {
+		hint = "localKeyError"
+	}
+	u.fit(640, 205, 18, 576, amber, t(hint), 0)
 	if g.clock < d.showUntil && orbitKeyRE.MatchString(d.recovery) {
 		// The normal UI caches strings. Render the secret one character at a time.
 		for i, r := range d.recovery {

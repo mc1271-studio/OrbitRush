@@ -1,4 +1,4 @@
-# Orbit Rush 1.2.1
+# Orbit Rush 1.2.2
 
 A Windows x64 3D arcade flight game by MC1271 STUDIO. Pick one of 10 aircraft, collect stars on six routes and try 18 different liveries. Find the hidden memory shards to unlock the story archive.
 
@@ -12,6 +12,8 @@ Start the game, press Enter to skip the studio intro, and choose **Play now** fo
 - Online races match 2–8 players by region, course and difficulty. The client sends flight snapshots and smooths other ships' movement. Results are client-reported. The room is suited to casual matches. Choose a nearby region to reduce typical latency.
 - The pilot center provides feedback and reporting. Save conflicts let you keep local or cloud progress. Wait for the synced indicator before switching computers. Cloud sync restores long-term progress, not an in-flight checkpoint.
 - The default service is [play.mc1271.dpdns.org](https://play.mc1271.dpdns.org/v1/health). Check its health flags for available sign-in providers. The source package includes a local test environment and does not provision a live service automatically.
+
+Select **Check connection** to inspect sign-in and mail settings. The check is anonymous and runs on demand. Email, code and feedback submissions first check whether the service is configured. Select **Play now** for an offline start.
 
 ## Build
 

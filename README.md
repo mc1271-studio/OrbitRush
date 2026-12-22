@@ -1,4 +1,4 @@
-# 星环疾航 · Orbit Rush 1.2.1
+# 星环疾航 · Orbit Rush 1.2.2
 
 MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心、云存档和 2 至 8 人公网竞速，机库扩充到 10 架飞机和 18 款涂装。
 
@@ -6,7 +6,7 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心�
 
 ## 快速开始
 
-游戏面向 Windows 10 和 Windows 11 的 64 位 x86 电脑。直接双击 OrbitRush-1.2.1.exe，单人和局域网不需要账号或额外运行库。选择「Orbit ID」可直接注册并连接 [公网服务](https://play.mc1271.dpdns.org/v1/health)。邮箱注册、发送建议和第三方登录需运营方另行启用。源码默认生成未签名程序。
+游戏面向 Windows 10 和 Windows 11 的 64 位 x86 电脑。直接双击 OrbitRush-1.2.2.exe，单人和局域网不需要账号或额外运行库。选择「Orbit ID」可直接注册并连接 [公网服务](https://play.mc1271.dpdns.org/v1/health)。邮箱注册、发送建议和第三方登录需运营方另行启用。源码默认生成未签名程序。
 
 首次启动会播放 MC1271 STUDIO 的 10 秒片头。按回车可跳过，选择「立即游玩」后，再按两次回车即可在第一条航线起飞。飞行时让白点对准蓝色星环，指引线变绿表示已对准。按住空格可自动瞄准前方目标。红色激光靠升降躲避，绿色十字能修复机体。
 
@@ -26,6 +26,9 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心�
 点击登录页或主菜单右上角可直接选择 25 种语言，包含简体中文、繁体中文、英语、日语、韩语和泰米尔语。部分语言使用缩短的说明来适配屏幕，欢迎报告错译。内部分辨率可选 1280 × 720 或 1920 × 1080。默认 720p，全屏下可以尝试 1080p。游戏使用 CPU 实时渲染，实际帧率因硬件而异。窗口切换到后台时自动暂停。
 
 ## 账号与存档
+
+选择「检查连接」查看当前可用的登录方式和建议投递状态。查询只访问公开的健康检查地址，不发送玩家凭据。点击「立即游玩」无需检查。邮件和第三方服务可由运营人员单独开通。点击发送验证码、提交邮箱登录或发送建议时，游戏会先检查服务。若服务未启用，此次不会上传邮箱、验证码或建议正文。服务开通后再次点击即可。运营方请查看 [配置与验收清单](OPERATIONS.zh-CN.md)。
+
 
 - 片头之后可以选择「立即游玩」，也可以设置本地名字与头像。游客进度只在本机。进入菜单后点上方头像，随时可以登录。输入框按 Delete 清空，Backspace 删除一个字符，Tab 切换，回车提交。名字最多 24 个字符，可使用空格，提供 12 个预设头像。
 - 选择「Orbit ID」→「创建 Orbit 账号」，设定公开名字和头像。游戏用 Windows 当前用户的 DPAPI 在本机加密保存登录密钥。下次选择「登录本机账号」即可。请在飞行员中心进入「Orbit ID」→「显示密钥」，将两行合计 64 个字符依次保存到密码管理器。不要发给其他人或在录屏时显示。服务端无法找回丢失的密钥。
@@ -97,14 +100,14 @@ $env:GOOS = "windows"
 $env:GOARCH = "amd64"
 $env:CGO_ENABLED = "0"
 go test -mod=vendor -count=1 ./...
-go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.1.exe .
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.2.exe .
 ```
 
 在 Linux amd64 上交叉编译时运行下列命令。
 
 ```bash
 go test -mod=vendor -count=1 ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.1.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.2.exe .
 ```
 
 ### 引擎和代码导航
@@ -123,7 +126,7 @@ Orbit 3D 用 Go 实现向量、相机、近裁剪、三角形光栅化、深度�
 | endings.go | 三段实时渲染的多镜头结局 |
 | audio.go、win_audio_windows.go | 工作室启动声标、配乐、音效和输出 |
 | native/pixels.cpp、perf_windows_amd64.s | C++17 SSE2 像素转换、半透明面板及菜单渐变、Win64 调用桥 |
-| assets/strings.tsv | 274 条文本，25 种语言的顺序见 strings.go |
+| assets/strings.tsv | 278 条文本，25 种语言的顺序见 strings.go |
 | buildtools、winres、vendor | 资源生成脚本、图标版本信息和依赖源码 |
 
 修改 C++ 源码后，用 Clang 执行 native/Build-Native.cmd 或 native/build.sh 重新生成 pixels_windows_amd64.syso，再按上文构建。详见 native/README.md。使用 Go 的 `-tags purego` 可选择不调用 C++ 加速路径。
@@ -139,7 +142,7 @@ Orbit 3D 用 Go 实现向量、相机、近裁剪、三角形光栅化、深度�
 - `go test -race -count=1 ./...` 可在支持 Go 并发检测且具备 C 工具链的开发环境中检查协程。网络测试仅使用回环地址和内存连接，不需要局域网对手。
 
 - 若要运行完整本地集成测试，先进入 cloud 运行 npm ci 和 npm test。回到项目根目录，执行 sh cloud/test-client.sh，在隔离的本地服务上启动 8 个客户端。需要 Node.js 24、Go 和 POSIX shell。
-- 可运行 Windows PowerShell 中的 `./buildtools/Sign-Windows.ps1 -InputFile ./dist/OrbitRush-1.2.1.exe` 调用电脑证书库中的代码签名证书。需要可用的私钥和时间戳服务，脚本会验证签名并保留原始文件。
+- 可运行 Windows PowerShell 中的 `./buildtools/Sign-Windows.ps1 -InputFile ./dist/OrbitRush-1.2.2.exe` 调用电脑证书库中的代码签名证书。需要可用的私钥和时间戳服务，脚本会验证签名并保留原始文件。
 
 ### 字体与素材
 
