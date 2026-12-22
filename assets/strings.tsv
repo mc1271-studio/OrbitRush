@@ -1,0 +1,200 @@
+campaign	航线挑战	航線挑戰	Campaign	航路チャレンジ	항로 도전
+infinite	无限飞行	無限飛行	Endless flight	エンドレス	무한 비행
+lan	局域网对决	區域網對決	LAN duel	LAN 対戦	LAN 대전
+hangar	飞机库	飛機庫	Hangar	格納庫	격납고
+log	飞行记录	飛行記錄	Flight log	飛行記録	비행 기록
+guide	操作指南	操作指南	Controls	操作ガイド	조작법
+settings	游戏设置	遊戲設定	Settings	設定	설정
+credits	制作人员	製作人員	Credits	クレジット	제작진
+quit	退出游戏	退出遊戲	Exit game	ゲーム終了	게임 종료
+menu	返回主菜单	返回主選單	Main menu	メインメニュー	메인 메뉴
+back	返回	返回	Back	戻る	돌아가기
+cancel	取消	取消	Cancel	キャンセル	취소
+play	播放	播放	Play	再生	재생
+audio	音乐与音效	音樂與音效	Music and sound	音楽と効果音	음악 및 효과음
+auto	自动开火	自動開火	Auto fire	自動射撃	자동 발사
+intro	重播工作室片头	重播工作室片頭	Replay studio intro	オープニング再生	시작 영상 다시 보기
+resolution	渲染分辨率	渲染解析度	Render resolution	レンダリング解像度	렌더링 해상도
+language	游戏语言	遊戲語言	Language	言語	언어
+screen	窗口模式	視窗模式	Display mode	表示モード	화면 모드
+full	切换全屏	切換全屏	Fullscreen	全画面切替	전체 화면 전환
+paint	机身涂装	機身塗裝	Livery	機体カラー	도색
+on	开	開	On	オン	켜기
+off	关	關	Off	オフ	끄기
+mute	静音	靜音	Mute	消音	음소거
+unmute	恢复声音	恢復聲音	Unmute	消音解除	음소거 해제
+resume	继续飞行	繼續飛行	Resume	飛行再開	비행 계속
+retry	重新挑战	重新挑戰	Retry	リトライ	다시 도전
+leave	离开对局	離開對局	Leave match	対戦を退出	대전 나가기
+cashout	结算本局	結算本局	Finish and collect	終了して精算	종료 및 정산
+next	下一航线	下一航線	Next route	次の航路	다음 항로
+choose	选择航线	選擇航線	Choose route	航路選択	항로 선택
+route	航线	航線	Route	航路	항로
+diff	难度	難度	Difficulty	難易度	난이도
+mapPage	切换地图	切換地圖	Map page	マップ切替	지도 전환
+map0	潮汐港	潮汐港	Tide Harbor	潮の港	조수 항구
+map1	赤焰峡谷	赤焰峽谷	Ember Canyon	紅蓮の峡谷	화염 협곡
+map2	永夜星城	永夜星城	Starlit City	常夜の都	별빛 도시
+map3	冰镜裂谷	冰鏡裂谷	Glacier Rift	氷鏡の裂谷	빙하 균열
+map4	黄金遗迹	黃金遺蹟	Solar Ruins	黄金の遺跡	황금 유적
+map5	极光之门	極光之門	Aurora Gate	極光の門	오로라 관문
+area0	穿越港湾，躲开陨石和敌机	穿越港灣，躲開隕石和敵機	Evade rocks above the bay	港で隕石と敵機を回避	항구에서 운석과 적기 피하기
+area1	穿过峡谷的红色激光阵	穿過峽谷的紅色鐳射陣	Slip past the red lasers	赤いレーザーを突破	붉은 레이저 돌파
+area2	穿越巨拱，迎击敌方旗舰	穿越巨拱，迎擊敵方旗艦	Face the flagship under the arches	都市のアーチと敵の旗艦	아치 사이에서 기함과 교전
+area3	冰晶之间的急转弯	冰晶之間的急轉彎	Weave through the ice spires	氷の尖塔で急旋回	빙탑 사이를 급선회
+area4	躲开石柱之间的交叉火力	躲開石柱之間的交叉火力	Dodge fire in the ruins	石柱の間の砲火を回避	석주 사이의 포화 피하기
+area5	穿越极光，拦截终极旗舰	穿越極光，攔截終極旗艦	Take on the final flagship	極光を越え旗艦に挑め	오로라 너머 최종 기함 격파
+diff0	休闲	休閒	Casual	カジュアル	캐주얼
+diff1	标准	標準	Standard	標準	일반
+diff2	极限	極限	Extreme	極限	극한
+jet0	苍穹	蒼穹	Stratos	蒼穹	창공
+jet1	雨燕	雨燕	Swift	アマツバメ	칼새
+jet2	堡垒	堡壘	Bastion	バスティオン	요새
+jet3	彗星	彗星	Comet	彗星	혜성
+jet4	幻影	幻影	Mirage	ミラージュ	신기루
+jet5	日冕	日冕	Helios	ヘリオス	헬리오스
+ability0	均衡型战机，适合熟悉航线	均衡型戰機，適合熟悉航線	Balanced for your first flights	扱いやすい万能機	첫 비행에 좋은 균형형
+ability1	轻型截击机，机动性提升 27%	輕型截擊機，機動性提升 27%	Agile interceptor with 27% more agility	機動性が 27% 高い迎撃機	기동성이 27% 높은 요격기
+ability2	重装机，增加 2 点耐久	重灌機，增加 2 點耐久	Heavy plating adds 2 hull points	耐久値が 2 増える重装機	내구도 2 증가
+ability3	速射机，缩短武器冷却	速射機，縮短武器冷卻	Rapid guns with short cooldowns	連射に特化した攻撃機	발사 간격이 짧은 속사형
+ability4	护盾持续时间增加约 1.8 秒	護盾持續時間增加約 1.8 秒	Shields last 1.8 seconds longer	シールドが約 1.8 秒延長	보호막이 약 1.8초 연장
+ability5	强化耐久、火力、机动与护盾	強化耐久、火力、機動與護盾	Stronger hull, guns, agility and shield	耐久・火力・機動・防御を強化	내구도와 화력, 기동성, 보호막 강화
+paint0	极光蓝	極光藍	Azure	アズール	푸른빛
+paint1	日珥橙	日珥橙	Flare	オレンジ	주황빛
+paint2	星云紫	星雲紫	Violet	バイオレット	보랏빛
+paint3	星海绿	星海綠	Jade	ジェイド	비취색
+paint4	绯红	緋紅	Crimson	紅蓮	진홍색
+paint5	流金	流金	Solar	ゴールド	금빛
+equip	驾驶此机	駕駛此機	Equip	搭乗する	선택
+active	已装备	已裝備	Equipped	装備中	장착 중
+buy	购买	購買	Buy	購入	구매
+apply	应用	應用	Apply	適用	적용
+upgrade	升至下一级	升至下一級	Upgrade	強化	강화
+max	已达最高等级	已達最高等級	Maximum rank	最高ランク	최고 등급
+stars	星	星	stars	星	별
+starsLow	星级不足，挑战新航线或难度获取星级	星級不足，挑戰新航線或難度獲取星級	Earn stars on more routes or difficulties	別の航路や難易度で星を集めよう	다른 항로나 난이도에서 별을 모으세요
+poor	G 币不足，完成飞行可获得奖励	G 幣不足，完成飛行可獲得獎勵	Earn more G by finishing flights	飛行でさらに G を集めよう	비행을 완료해 G를 더 모으세요
+equipped	已更换当前飞机	已更換當前飛機	Aircraft equipped	機体を変更しました	기체를 변경했습니다
+painted	新涂装已应用	新塗裝已應用	Livery applied	機体カラーを変更しました	도색이 적용됐습니다
+lockFirst	请先解锁这架飞机	請先解鎖這架飛機	Unlock this aircraft first	先に機体を解放してください	먼저 기체를 잠금 해제하세요
+rankUp	升级成功，护盾持续时间增加	升級成功，護盾持續時間增加	Rank up! Shield duration increased	強化完了。シールド時間延長	등급 상승! 보호막 지속 시간 증가
+starRule	星级决定购买和升级资格，不消耗星星	星級決定購買和升級資格，不消耗星星	Stars unlock purchases and upgrades. You keep them.	購入・強化に必要な星は消費されません	구매와 강화에 필요한 별은 소모되지 않습니다
+needs	解锁需要 %d 星	解鎖需要 %d 星	Requires %d stars	必要な星 %d	필요한 별 %d개
+agility	机动	機動	Agility	機動	기동
+armor	耐久	耐久	Hull	耐久	내구도
+gun	射速	射速	Fire rate	連射	연사
+shield	护盾	護盾	Shield	防御	보호막
+tintTip	左右键预览飞机，选中颜色可切换涂装	左右鍵預覽飛機，選中顏色可切換塗裝	Use left and right to preview ships or paint	左右キーで機体やカラーを選択	좌우 방향키로 기체와 도색 미리 보기
+goal	穿过 %d / %d 个星环	穿過 %d / %d 個星環	Fly through %d of %d rings	リング %d / %d 個を通過	고리 %d / %d개 통과
+routeTip	点击航线出发，方向键可跨页选图	點選航線出發，方向鍵可跨頁選圖	Pick a route to launch. Left and right also change pages.	航路を選ぶと出発。左右キーでページ切替	항로를 선택하면 출발합니다. 좌우 키로 페이지 이동
+survive	每 10 环切换星域，漏环会受伤	每 10 環切換星域，漏環會受傷	Sector changes every 10 rings. Misses hurt.	10 個ごとに移動。失敗でダメージ	고리 10개마다 전환, 놓치면 피해
+infiniteTip	选择起点。暂停后可以结算本局，也可以一直飞到耐久耗尽。	選擇起點。暫停後可以結算本局，也可以一直飛到耐久耗盡。	Choose a start. Cash out from pause or fly until your hull breaks.	開始地点を選択。ポーズから精算、または耐久が尽きるまで飛行	시작 지점을 고르세요. 일시 정지에서 정산하거나 내구도가 다할 때까지 비행
+runs	挑战	挑戰	Runs	挑戦	도전
+wins	通关	通關	Clears	クリア	완주
+rate	通关率	通關率	Clear rate	達成率	완주율
+best	最高分	最高分	Best	最高点	최고점
+rating	星级	星級	Stars	星	별
+rateTip	每次出发计为一次挑战，包括中途退出和重新开始。	每次出發計為一次挑戰，包括中途退出和重新開始。	Every launch counts, including early exits and restarts.	途中退出や再挑戦も出発ごとに集計します。	중도 종료와 재시작도 도전 횟수에 포함됩니다.
+paused	飞行暂停	飛行暫停	Paused	一時停止	일시 정지
+archive	结局档案	結局檔案	Endings	エンディング	엔딩
+secret	继续探索航线，寻找金色的记忆晶片	繼續探索航線，尋找金色的記憶晶片	Explore routes and look for gold memory shards	航路で金色の記憶の欠片を探そう	항로에서 금빛 기억 조각을 찾으세요
+shards	记忆晶片	記憶晶片	Memory shards	記憶の欠片	기억 조각
+end0	归航	歸航	Homeward	帰還	귀환
+end1	停火协议	停火協議	Ceasefire	停戦協定	휴전 협정
+end2	第七片星海	第七片星海	The Seventh Sea	第七の星海	일곱 번째 별의 바다
+line0a	最后一座星门熄灭了。	最後一座星門熄滅了。	The last gate goes dark.	最後の星門が消えた。	마지막 관문이 꺼졌다.
+line0b	潮汐港的灯塔，仍在为你闪烁。	潮汐港的燈塔，仍在為你閃爍。	The harbor lights are still guiding you home.	港の灯台は今も帰りを待っている。	항구의 등대는 여전히 귀환을 기다린다.
+line1a	你松开了扳机。旗舰也收起了炮口。	你鬆開了扳機。旗艦也收起了炮口。	You let go of the trigger. The flagship lowers its guns.	引き金を放すと、旗艦も砲を下ろした。	방아쇠를 놓자 기함도 포신을 내렸다.
+line1b	永夜星城的第一份停火协议，在空中签订。	永夜星城的第一份停火協議，在空中籤訂。	Above the city, two pilots agree to a ceasefire.	常夜の都で初の停戦が空の上で結ばれた。	도시의 하늘에서 첫 휴전 협정이 체결됐다.
+line2a	六枚晶片重合，第七条航线亮了起来。	六枚晶片重合，第七條航線亮了起來。	Six shards align. A seventh route lights up.	六つの欠片が重なり、第七の航路が輝く。	여섯 조각이 모여 일곱 번째 항로가 빛난다.
+line2b	那片星海里，有人在呼叫你的名字。	那片星海里，有人在呼叫你的名字。	Beyond the gate, someone calls your name.	星門の向こうで、誰かがあなたの名を呼んでいる。	관문 너머 누군가가 당신의 이름을 부른다.
+skip	回车跳过	回車跳過	Enter to skip	Enter でスキップ	Enter로 건너뛰기
+warning	警报  ·  旗舰来袭	警報  ·  旗艦來襲	Warning  ·  Flagship	警報  ·  旗艦接近	경고  ·  기함 접근
+bossDown	旗舰击破  +3500	旗艦擊破  +3500	Flagship down  +3500	旗艦撃破  +3500	기함 격파  +3500
+damage	机体受损  −1	機體受損  −1	Hull hit  −1	被弾  −1	기체 손상  −1
+shieldOn	护盾已启动	護盾已啟動	Shield active	シールド展開	보호막 작동
+miss	错过星环	錯過星環	Ring missed	リング失敗	고리 놓침
+combo	穿环  +%d    ×%d	穿環  +%d    ×%d	Ring  +%d    ×%d	リング  +%d    ×%d	고리  +%d    ×%d
+repair	机体修复  +1	機體修復  +1	Repaired  +1	修復  +1	수리  +1
+bonus	满血奖励  +300	滿血獎勵  +300	Hull bonus  +300	耐久ボーナス  +300	내구도 보너스  +300
+acquired	记忆晶片  +500	記憶晶片  +500	Memory shard  +500	記憶の欠片  +500	기억 조각  +500
+pin	房间码	房間碼	Room code	ルーム番号	방 코드
+host	创建房间	建立房間	Host	ルーム作成	방 만들기
+join	加入房间	加入房間	Join	参加	방 참가
+lobby	联机大厅	聯機大廳	LAN lobby	対戦ロビー	대전 로비
+connect	连接	連線	Connect	接続	연결
+waiting	等待朋友加入	等待朋友加入	Waiting for the other pilot	参加待ち	참가 대기 중
+connecting	正在连接…	正在連線…	Connecting…	接続中…	연결 중…
+sameWifi	双方连接同一可信局域网。房主选择航线和难度。	雙方連線同一可信區域網。房主選擇航線和難度。	Use the same trusted LAN. The host picks the route and difficulty.	同じ信頼できる LAN に接続。ホストが航路と難易度を選択。	같은 신뢰할 수 있는 LAN에서 방장이 항로와 난이도를 고릅니다.
+enterCode	输入房主屏幕上的 IPv4 地址和四位房间码	輸入房主螢幕上的 IPv4 地址和四位房間碼	Enter the host’s IPv4 address and four-digit code	ホストの IPv4 アドレスと 4 桁の番号を入力	방장의 IPv4 주소와 네 자리 코드를 입력하세요
+fieldTip	回车切换输入框，退格删除，Delete 清空	回車切換輸入框，退格刪除，Delete 清空	Enter moves forward. Backspace erases. Delete clears the field.	Enter で次へ、Backspace で削除、Delete で全消去	Enter로 이동, Backspace로 지우기, Delete로 전체 지우기
+noLAN	仅检测到本机回环地址，请检查 Wi-Fi 连接	僅檢測到本機迴環地址，請檢查 Wi-Fi 連線	Only loopback is available. Check your Wi-Fi.	ローカルアドレスのみ。Wi-Fi を確認してください	루프백 주소만 있습니다. Wi-Fi를 확인하세요
+lanRule	两人分别飞行，优先比较是否通关，再比较得分。对手投影不会造成碰撞。	兩人分別飛行，優先比較是否通關，再比較得分。對手投影不會造成碰撞。	Clears win, then score breaks ties. The other ship is a non-colliding ghost.	クリア優先、次に得点で勝負。相手の機体とは衝突しません。	완주 우선, 그다음 점수로 승부합니다. 상대의 기체와 충돌하지 않습니다.
+hostFail	无法创建房间，请检查网卡和端口 31271	無法建立房間，請檢查網絡卡和埠 31271	Cannot host. Check the adapter and port 31271.	作成失敗。接続とポート 31271 を確認	방을 만들 수 없습니다. 네트워크와 포트 31271을 확인하세요
+badAddress	请输入局域网 IPv4 地址和四位数字房间码	請輸入區域網 IPv4 地址和四位數字房間碼	Use a private IPv4 address and four-digit code	LAN の IPv4 と 4 桁の番号が必要です	사설 IPv4 주소와 네 자리 코드를 입력하세요
+netFail	连接失败，请检查地址、房间码和网络	連線失敗，請檢查地址、房間碼和網路	Check the address, room code and network	アドレス、番号、接続を確認してください	주소와 방 코드, 네트워크를 확인하세요
+lost	对方已断开，仍可继续飞行	對方已斷開，仍可繼續飛行	Peer disconnected. You can keep flying.	相手が切断。飛行は続けられます	상대가 연결을 끊었습니다. 계속 비행할 수 있습니다
+peerWait	等待对方结算	等待對方結算	Waiting for opponent	相手の結果を待機中	상대 결과 대기 중
+won	对决胜利	對決勝利	Duel won	対戦勝利	대전 승리
+lostRace	对手胜出	對手勝出	Opponent wins	相手の勝利	상대 승리
+draw	平局	平局	Draw	引き分け	무승부
+saveError	无法写入存档，本次进度仅保存在内存中	無法寫入存檔，本次進度僅儲存在記憶體中	Save failed. This session is in memory only.	保存失敗。今回の進行は一時的です。	저장 실패. 현재 진행 상태는 임시로만 유지됩니다.
+manual0	方向键 / WASD	方向鍵 / WASD	Arrows / WASD	矢印 / WASD	방향키 / WASD
+manual1	空格	空格	Space	スペース	스페이스
+manual2	Shift / E	Shift / E	Shift / E	Shift / E	Shift / E
+manual3	星环与护盾	星環與護盾	Rings	リング	고리
+manual4	记忆晶片	記憶晶片	Memory shards	記憶の欠片	기억 조각
+manual5	奖励	獎勵	Rewards	報酬	보상
+manual6	P / Esc	P / Esc	P / Esc	P / Esc	P / Esc
+help0	移动飞机，或按住鼠标左键拖动并开火。	移動飛機，或按住滑鼠左鍵拖動並開火。	Steer, or hold and drag the left mouse button to steer and fire.	移動。左クリックしたままドラッグで移動と射撃。	이동하거나 마우스 왼쪽 버튼을 누른 채 끌어 이동 및 사격하세요.
+help1	按住连续射击。避开红色激光，绿色十字可修复机体。	按住連續射擊。避開紅色鐳射，綠色十字可修復機體。	Hold to fire. Avoid red lasers. Green crosses repair your hull.	長押しで連射。赤いレーザーを避け、緑の十字で修復。	길게 눌러 연사하세요. 빨간 레이저를 피하고 녹색 십자로 수리하세요.
+help2	能量满时启动护盾。也可点击右下角能量条。	能量滿時啟動護盾。也可點選右下角能量條。	Activate a full shield or click the energy bar at bottom right.	満充電で発動。右下のバーをクリックしても発動可能。	게이지가 가득 차면 발동합니다. 오른쪽 아래 게이지도 클릭할 수 있습니다.
+help3	白点对准蓝环，穿环充能。达标后存活到终点。	白點對準藍環，穿環充能。達標後存活到終點。	Align the white dot to charge up. Hit the quota and survive.	白い点を合わせ充電。目標数を達成してゴールへ。	흰 점을 맞춰 충전하고 목표를 달성한 뒤 끝까지 살아남으세요.
+help4	在每条航线收集一枚金色晶片，通关后才能带回。	在每條航線收集一枚金色晶片，通關後才能帶回。	Find one gold shard on each route. Clear the route to keep it.	各航路で金の欠片を一つ拾い、クリアして持ち帰ろう。	각 항로에서 금빛 조각을 하나씩 모으고 완주해야 보관됩니다.
+help5	挑战不同难度赚取星级。用 G 币在机库购买飞机和涂装。	挑戰不同難度賺取星級。用 G 幣在機庫購買飛機和塗裝。	Earn stars across difficulties. Buy aircraft and paint with G.	難易度ごとに星を獲得。G で機体やカラーを購入。	여러 난이도에서 별을 모으고 G로 기체와 도색을 구매하세요.
+help6	暂停或继续。无限模式可暂停结算。L 可切换菜单语言。	暫停或繼續。無限模式可暫停結算。L 可切換選單語言。	Pause or resume. Bank endless rewards on pause. L changes language.	一時停止・再開。無限飛行の精算はポーズから。L で言語変更。	일시 정지 및 재개. 무한 모드 정산은 정지 메뉴에서, 언어 변경은 L.
+cr0	出品与片头	出品與片頭	Studio & intro	制作・オープニング	제작 및 오프닝
+cr1	创意与策划	創意與策劃	Creative direction	企画	기획
+cr2	程序与制作协助	程式與製作協助	Programming assistance	プログラム制作支援	프로그래밍 지원
+cr3	自研引擎	自研引擎	In-house engine	専用エンジン	자체 엔진
+cr4	标题及仪表字体	標題及儀表字型	Display typeface	タイトル書体	제목 및 계기판 서체
+cr5	界面字体	介面字型	Interface fonts	画面フォント	화면 글꼴
+cr6	音乐与音效	音樂與音效	Music and effects	音楽と効果音	음악 및 효과음
+synth	游戏内实时合成	遊戲內實時合成	Real-time synthesis	リアルタイム合成	실시간 합성
+thanks	感谢每一位飞行员。	感謝每一位飛行員。	Thank you for flying with us.	すべてのパイロットに感謝を。	모든 조종사께 감사드립니다.
+hudScore	飞行得分	飛行得分	SCORE	スコア	비행 점수
+hudTarget	星环目标	星環目標	RING TARGET	リング目標	링 목표
+hudThrough	穿环 / 经过	穿環 / 經過	HIT / PASSED	成功 / 通過	성공 / 통과
+hudSector	第 %d 区	第 %d 區	SECTOR %d	第%d区	구역 %d
+hudHull	机体耐久	機體耐久	HULL	機体耐久	기체 내구도
+hudEnergy	护盾能量	護盾能量	SHIELD	シールド	보호막 에너지
+hudActive	护盾生效	護盾生效	SHIELD ACTIVE	シールド作動中	보호막 작동 중
+hudReady	启动护盾	啟動護盾	USE SHIELD	シールド起動	보호막 사용
+hudGoal	穿过 %d 个星环，存活到终点	穿過 %d 個星環，存活到終點	Fly through %d rings and reach the finish.	リングを%d個くぐり、ゴールを目指そう	링 %d개를 통과하고 결승점까지 생존하세요
+hudEndless	无限飞行	無限飛行	ENDLESS FLIGHT	無限飛行	무한 비행
+hudEndGoal	每经过 10 道环就换区，漏环会受伤	每經過 10 道環就換區，漏環會受傷	New sector every 10 rings. Missing a ring costs HP.	リング10個ごとに次のエリアへ。逃すとダメージ	링 10개마다 구역 변경. 놓치면 내구도 감소
+hudDuel	局域网竞速	區域網競速	LAN RACE	LAN対戦	LAN 대결
+hudPeer	对手	對手	RIVAL	相手	상대
+hudDisconnected	对手已断开	對手已斷開	Rival disconnected	相手が切断しました	상대 연결 끊김
+hudWaiting	等待对手	等待對手	Waiting for rival	対戦相手を待っています	상대를 기다리는 중
+hudShard	记忆晶片	記憶晶片	MEMORY SHARD	記憶のかけら	기억 조각
+hudBoss	旗舰	旗艦	FLAGSHIP	旗艦	기함
+hudBossTip	躲开齐射，击落旗舰可获额外奖励	躲開齊射，擊落旗艦可獲額外獎勵	Dodge the salvos. Destroy the flagship for a bonus.	一斉射撃を避けよう。旗艦撃破でボーナス	일제 사격을 피하세요. 기함을 격추하면 추가 점수
+hudGuide	方向键移动   ·   白点对准星环   ·   按住空格射击	方向鍵移動   ·   白點對準星環   ·   按住空格射擊	Arrows to steer   ·   Aim the dot   ·   Hold SPACE to fire	矢印で移動   ·   白い点を合わせる   ·   スペース長押しで射撃	방향키로 이동   ·   흰 점 조준   ·   스페이스바로 연사
+hudEndTip	漏环会受伤   ·   绿色十字修复机体	漏環會受傷   ·   綠色十字修復機體	Missed rings damage your hull. Green crosses repair it.	リングを逃すとダメージ。緑の十字で回復	링을 놓치면 피해를 입습니다. 녹색 십자로 수리하세요
+hudFailed	航行失败	航行失敗	FLIGHT FAILED	飛行失敗	비행 실패
+hudGoalMissed	通关需要穿过 %d 个星环	通關需要穿過 %d 個星環	Pass %d rings to clear this route.	クリアにはリング%d個の通過が必要です	링 %d개를 통과해야 합니다
+hudDestroyed	机体耐久耗尽，请躲开红色威胁	機體耐久耗盡，請躲開紅色威脅	Hull destroyed. Watch for red hazards.	機体が大破。赤い障害物を避けよう	기체 파괴. 빨간 장애물을 피하세요
+hudComplete	航线完成	航線完成	ROUTE CLEAR	航路クリア	항로 완료
+hudFinal	抵达终点	抵達終點	JOURNEY COMPLETE	最終地点に到達	최종 목적지 도착
+hudMedal	%d 星通关	%d 星通關	%d / 3 STARS	星%d個でクリア	별 %d개 획득
+hudBossDown	旗舰击破	旗艦擊破	Flagship destroyed	旗艦撃破	기함 격추
+hudEndReport	航程结束	航程結束	FLIGHT OVER	飛行終了	비행 종료
+hudRaceReport	竞速结算	競速結算	RACE RESULTS	対戦結果	대결 결과
+hudTotal	总得分	總得分	SCORE	合計スコア	총점
+hudRings	穿环	穿環	RINGS	リング	링 통과
+hudCombo	最高连击	最高連擊	BEST COMBO	最大コンボ	최대 콤보
+hudKills	击破	擊破	DESTROYED	撃破数	격파
+hudBest	最佳成绩	最佳成績	BEST SCORE	ベストスコア	최고 점수
+hudNew	刷新纪录	重新整理紀錄	NEW RECORD	新記録	신기록
+hudReward	本局获得	本局獲得	EARNED	獲得	획득
