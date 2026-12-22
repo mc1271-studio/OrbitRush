@@ -137,6 +137,7 @@ func (g *Game) enter(next int) {
 }
 func (g *Game) Blur() {
 	g.suspended = true
+	g.desk.showUntil = 0
 	if g.scene == Flight {
 		g.enter(Pause)
 	}

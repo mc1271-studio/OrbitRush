@@ -1,4 +1,4 @@
-import {bearer,bodyOf,digest,expect,hasMail,HttpError,json,limit,mail,now,publicInfo,sha256,stmt,text,user} from './shared.mjs';
+import {bearer,bodyOf,digest,expect,hasMail,HttpError,json,limit,mail,now,orbitAuth,publicInfo,sha256,stmt,text,user} from './shared.mjs';
 import {configured,emailAuth,oauth} from './auth.mjs';
 import {race} from './race.mjs';
 export {MatchPool,RaceRoom} from './race.mjs';
@@ -33,11 +33,12 @@ async function handle(req,env) {
   const ip=req.headers.get('CF-Connecting-IP')||'local';
   expect(req.headers.get('Origin')===null || req.headers.get('Origin')===url.origin,403,'origin');
   if(method==='GET' && path==='/v1/health') {
-    return json({ok:true,email:hasMail(env) && !!(env.OTP_SECRET?.length>=32),
+    return json({ok:true,orbit:true,email:hasMail(env) && !!(env.OTP_SECRET?.length>=32),
       google:configured(env,'google',url.origin),microsoft:configured(env,'microsoft',url.origin),
       feedback:hasMail(env)&&!!env.FEEDBACK_TO});
   }
   const data=(method==='PUT'||method==='POST')?await bodyOf(req):{};
+  if(method==='POST' && (path==='/v1/orbit/register'||path==='/v1/orbit/login')) return orbitAuth(env,ip,path,data);
   if(path.startsWith('/v1/admin/')) return admin(env,req,path,data);
   if(method==='POST' && (path==='/v1/email/start'||path==='/v1/email/verify')) return emailAuth(env,ip,path,data);
   if(path.startsWith('/v1/oauth/')) return oauth(env,ip,req,url,data);

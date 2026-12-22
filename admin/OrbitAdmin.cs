@@ -1,8 +1,10 @@
-// Orbit Rush 1.2 moderation client. Windows Forms / .NET Framework 4.8.
-// No administrator privileges on Windows, no credentials persisted or sent to the game.
+// Orbit Rush 1.2.1 moderation client. Windows Forms / .NET Framework 4.8.
+// No administrator privileges on Windows, enrolled operators use per-user DPAPI.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
+using System.Security.Cryptography;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -12,7 +14,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
 [assembly: AssemblyProduct("Orbit Rush Moderation")]
 [assembly: AssemblyCompany("MC1271 STUDIO")]
 
@@ -53,7 +55,7 @@ sealed class OrbitAdmin : Form {
   }else c.ForeColor=Color.FromArgb(184,218,238);
  }
  public OrbitAdmin(){
-  Text="Orbit Rush   /   举报管理     1.2";Font=new Font("Microsoft YaHei UI",10);
+  Text="Orbit Rush   /   举报管理     1.2.1";Font=new Font("Microsoft YaHei UI",10);
   BackColor=Color.FromArgb(8,20,37);ClientSize=new Size(965,670);
   AutoScaleMode=AutoScaleMode.Dpi;StartPosition=FormStartPosition.CenterScreen;
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -72,8 +74,31 @@ sealed class OrbitAdmin : Form {
   rows.SelectedIndexChanged+=(s,e)=>UpdateView();
   secret.TextChanged+=(s,e)=>{rows.Items.Clear();UpdateView();};
   FormClosed+=(s,e)=>{api.Dispose();secret.Clear();};
-  status.Text="密钥仅在本次运行使用。请核实举报内容后再处理。";
+  status.Text="输入现有管理密钥，或用 Initialize-Admin.cmd 首次设置。手动输入的密钥仅本次有效。";
+  LoadEnrollment();
   AcceptButton=refresh;UpdateView();
+ }
+ // A local record is never created by the player client or by a manual login.
+ void LoadEnrollment(){
+  byte[] key=null;
+  try{
+   string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+     "MC1271","OrbitRushAdmin","admin.dpapi");
+   if(!File.Exists(path))return;
+   if(new FileInfo(path).Length>16384)throw new InvalidDataException();
+   key=ProtectedData.Unprotect(File.ReadAllBytes(path),
+       Encoding.ASCII.GetBytes("MC1271/OrbitRushAdmin/play.mc1271.dpdns.org/v1"),
+       DataProtectionScope.CurrentUser);
+   if(key.Length!=64)throw new InvalidDataException();
+   string text=Encoding.ASCII.GetString(key);
+   if(!Regex.IsMatch(text,@"\A[0-9a-f]{64}\z"))throw new InvalidDataException();
+   secret.Text=text;
+   secret.ClearUndo();
+   status.Text="已载入本机加密密钥，点击刷新记录验证权限。手动输入可临时替换。";
+  }catch(Exception){
+   secret.Clear();secret.ClearUndo();
+   status.Text="无法读取本机密钥。请使用设置时的 Windows 用户，或手动输入现有密钥。";
+  }finally{if(key!=null)Array.Clear(key,0,key.Length);}
  }
  Report Selected{get{return rows.SelectedItems.Count==1?(Report)rows.SelectedItems[0].Tag:null;}}
  void UpdateView(){

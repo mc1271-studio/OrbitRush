@@ -58,11 +58,34 @@ export async function user(env, tokenDigest) {
   return publicInfo(row);
 }
 export async function logIn(env, principal) {
-  const id=nonce(16), token=nonce();
+  const id=nonce(16);
   const row=await stmt(env,'INSERT INTO pilots(id,principal,name,created) VALUES(?,?,?,?) ON CONFLICT(principal) DO UPDATE SET principal=excluded.principal RETURNING id,name,avatar,banned',id,principal,'Pilot '+id.slice(0,6),now()).first();
+  return issueSession(env,row);
+}
+async function issueSession(env,row,key) {
+  expect(row,401,'unauthorized');
   expect(!row.banned,403,'banned');
+  const token=nonce();
   await stmt(env,'INSERT INTO sessions(digest,pilot,expires) VALUES(?,?,?)',await digest(token),row.id,now()+30*86400).run();
-  return json({...publicInfo(row),token});
+  return json({...publicInfo(row),token,...(key?{key}:{})});
+}
+
+// A pass is a high-entropy permanent bearer credential, separate from the
+// short-lived session. Only its namespaced digest is retained in D1.
+export async function orbitAuth(env,ip,path,data) {
+  const register=path==='/v1/orbit/register';
+  await limit(env,(register?'orbit-register:':'orbit-login:')+ip,register?12:60,3600);
+  if(register) expect(Object.keys(data).length===0);
+  const key=register?nonce(32):data.key;
+  expect(typeof key==='string' && /^[0-9a-f]{64}$/.test(key),401,'unauthorized');
+  const principal='orbit:'+await digest('orbitrush-pass-v1:'+key);
+  if(register) {
+    const id=nonce(16);
+    const row=await stmt(env,'INSERT INTO pilots(id,principal,name,created) VALUES(?,?,?,?) RETURNING id,name,avatar,banned',id,principal,'Pilot '+id.slice(0,6),now()).first();
+    return issueSession(env,row,key);
+  }
+  const row=await stmt(env,'SELECT id,name,avatar,banned FROM pilots WHERE principal=?',principal).first();
+  return issueSession(env,row);
 }
 export const hasMail = env => !!(env.RESEND_API_KEY && env.MAIL_FROM);
 export async function mail(env,to,subject,message) {

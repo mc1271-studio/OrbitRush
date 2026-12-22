@@ -11,4 +11,4 @@ until grep -q READY "$ORBIT_FIXTURE_LOG";do
  sleep 1
 done
 export NO_PROXY=127.0.0.1
-go test -mod=vendor -run '^TestWorkerClients$' -count=1 -v .
+go test -mod=vendor -run '^TestWorker(Clients|OrbitPass)$' -count=1 -v .

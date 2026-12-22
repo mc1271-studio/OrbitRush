@@ -18,3 +18,7 @@
 *.bak
 pilot.json
 guest.json
+
+*.dpapi
+orbit-key.bin
+/accounts/

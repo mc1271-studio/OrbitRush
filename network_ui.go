@@ -20,6 +20,8 @@ const (
 	ConflictPage
 	PlayersPage
 	LanguagePage
+	OrbitPage
+	ImportPage
 )
 
 var regions = []string{"auto", "apac", "weur", "enam"}
@@ -42,6 +44,10 @@ func validName(name string) bool {
 func (g *Game) field() (*string, int) {
 	d := &g.desk
 	switch g.scene {
+	case ImportPage:
+		if g.selected == 0 {
+			return &d.importKey, 64
+		}
 	case EmailPage:
 		if g.selected == 0 {
 			return &d.email, 180
@@ -75,6 +81,11 @@ func (g *Game) deskInput(in Input) {
 	}
 	if in.Press[27] {
 		switch g.scene {
+		case OrbitPage:
+			d.showUntil = 0
+			g.openHub()
+		case ImportPage:
+			g.openPass()
 		case EmailPage:
 			g.enterDesk(Welcome)
 		case LetterPage:
@@ -142,6 +153,12 @@ func (g *Game) deskInput(in Input) {
 			if len(s) >= limit || !unicode.IsPrint(r) || r == '|' || r == utf8.RuneError {
 				continue
 			}
+			if field == &d.importKey {
+				r = unicode.ToLower(r)
+				if !strings.ContainsRune("0123456789abcdef", r) {
+					continue
+				}
+			}
 			if field == &d.code && (r < '0' || r > '9') {
 				continue
 			}
@@ -150,7 +167,7 @@ func (g *Game) deskInput(in Input) {
 		*field = string(s)
 		if in.Press[13] {
 			g.selected++
-			if g.scene == ProfilePage {
+			if g.scene == ProfilePage || g.scene == ImportPage {
 				g.selected = 2
 			}
 			g.deskAction(g.selected, 1)
@@ -203,6 +220,8 @@ func (g *Game) deskAction(i, dir int) {
 			g.openLanguages()
 		case 6:
 			g.openLobby()
+		case 7:
+			g.openPass()
 		}
 	case LanguagePage:
 		if i < len(languages) {
@@ -275,7 +294,13 @@ func (g *Game) deskAction(i, dir int) {
 			g.signOut()
 		case 6:
 			g.enter(Home)
+		case 7:
+			g.openPass()
 		}
+	case OrbitPage:
+		g.passAction(i)
+	case ImportPage:
+		g.importPass(i)
 	case WorldPage:
 		switch i {
 		case 0:
@@ -348,7 +373,9 @@ func (g *Game) deskButtons() []Button {
 	}
 	switch g.scene {
 	case Welcome:
-		a = []Button{{83, 307, 430, 57, t("enterNow")}, {83, 378, 430, 48, t("signup")}, {83, 439, 208, 47, "Google"}, {305, 439, 208, 47, "Microsoft"}, {83, 500, 430, 47, t("pilot") + "  /  " + d.user.Name}, {1025, 40, 190, 43, languages[g.Lang]}, {83, 560, 430, 44, t("lan")}}
+		a = []Button{{83, 307, 430, 57, t("enterNow")}, {305, 378, 208, 48, t("signup")}, {83, 439, 208, 47, "Google"}, {305, 439, 208, 47, "Microsoft"}, {83, 500, 430, 47, t("pilot") + "  /  " + d.user.Name}, {1025, 40, 190, 43, languages[g.Lang]}, {83, 560, 430, 44, t("lan")}, {83, 378, 208, 48, "Orbit ID"}}
+	case OrbitPage, ImportPage:
+		return g.passButtons()
 	case LanguagePage:
 		for j, v := range languages {
 			a = append(a, Button{81 + (j%5)*226, 170 + (j/5)*74, 214, 57, v})
@@ -367,7 +394,10 @@ func (g *Game) deskButtons() []Button {
 		row(293, t("public"))
 		half(355, t("pilot"), t("retrySync"))
 		half(416, t("feedback"), t("report"))
-		half(492, t("logout"), t("menu"))
+		half(482, t("logout"), t("menu"))
+		if d.recovery != "" {
+			row(542, t("orbitKey"))
+		}
 	case WorldPage:
 		row(225, t("route")+"|"+g.route(g.Level))
 		row(287, t("diff")+"|"+g.difficulty())
@@ -426,11 +456,17 @@ func (g *Game) drawDesk() {
 		if g.scene == LetterPage && d.target.ID != "" {
 			key = "report"
 		}
-		g.heading("ORBIT    /    WORLD", t(key))
+		if g.scene == OrbitPage || g.scene == ImportPage {
+			g.heading("ORBIT    /    WORLD", "Orbit ID")
+		} else {
+			g.heading("ORBIT    /    WORLD", t(key))
+		}
 		if g.scene != LanguagePage && g.scene != SearchPage {
 			u.tile(300, 145, 680, 490, 17, ink, 182)
 		}
 		switch g.scene {
+		case OrbitPage, ImportPage:
+			g.drawPass()
 		case EmailPage:
 			u.center(640, 193, 18, cyan, t("email"))
 			u.center(640, 355, 16, muted, t("verify"))
@@ -446,7 +482,7 @@ func (g *Game) drawDesk() {
 			u.pilotIcon(413, 212, 42, d.user.Avatar)
 			u.fit(486, 196, 26, 402, white, d.user.Name, -1)
 			u.fit(486, 239, 17, 404, cyan, g.status(), -1)
-			u.fit(640, 584, 16, 580, amber, t("publicHint"), 0)
+			u.fit(640, 612, 16, 580, amber, t("publicHint"), 0)
 		case WorldPage:
 			u.fit(640, 179, 18, 590, cyan, "02 - 08     /     "+t("publicHint"), 0)
 			u.fit(640, 536, 16, 588, muted, t("lanRule"), 0)

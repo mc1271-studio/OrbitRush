@@ -27,10 +27,10 @@ type PilotInfo struct {
 }
 type CloudReply struct {
 	PilotInfo
-	Token, URL, Device, Error string
-	Pending                   bool
-	Revision                  int64
-	Save                      json.RawMessage
+	Token, URL, Device, Error, Key string
+	Pending                        bool
+	Revision                       int64
+	Save                           json.RawMessage
 }
 type cloudResult struct {
 	kind, fail string
@@ -43,6 +43,8 @@ type pilotFile struct {
 	Profile  Profile
 }
 type cloudDesk struct {
+	recovery, importKey               string
+	showUntil                         int
 	user                              PilotInfo
 	token, email, code, name, message string
 	avatar, region                    int
@@ -169,6 +171,10 @@ func cloudRequest(ctx context.Context, method, path, token string, body any) (Cl
 	switch {
 	case resp.StatusCode == 403 && x.Error == "banned":
 		return x, "banned"
+	case resp.StatusCode == 429 && strings.HasPrefix(path, "orbit/"):
+		return x, "orbitLimit"
+	case resp.StatusCode == 401 && strings.HasPrefix(path, "orbit/"):
+		return x, "orbitInvalid"
 	case resp.StatusCode == 401 && token != "":
 		return x, "expired"
 	case resp.StatusCode == 400 || resp.StatusCode == 422 || resp.StatusCode == 401:
@@ -221,13 +227,20 @@ func (g *Game) request(kind, method, path string, body any) {
 				}
 			}
 		}
-		if fail == "" && (kind == "oauth" || kind == "login") {
+		if fail == "" && (kind == "oauth" || kind == "login" || strings.HasPrefix(kind, "orbit-")) {
 			if x.Token == "" || !validID.MatchString(x.ID) || x.Avatar < 0 || x.Avatar >= 12 || !validName(x.Name) {
 				fail = "invalid"
 			} else {
 				var r CloudReply
-				r, fail = cloudRequest(ctx, "GET", "save", x.Token, nil)
-				x.Revision, x.Save = r.Revision, r.Save
+				if kind == "orbit-create" {
+					if !orbitKeyRE.MatchString(x.Key) {
+						fail = "orbitInvalid"
+					}
+					x.Save = json.RawMessage("null")
+				} else {
+					r, fail = cloudRequest(ctx, "GET", "save", x.Token, nil)
+					x.Revision, x.Save = r.Revision, r.Save
+				}
 			}
 		}
 		ch <- cloudResult{kind: kind, data: x, fail: fail}
@@ -323,7 +336,33 @@ func (g *Game) pollCloud() {
 		}
 		switch ev.kind {
 		case "login", "oauth":
+			d.recovery = ""
+			d.importKey = ""
 			g.attachUser(ev.data)
+		case "orbit-login", "orbit-import", "orbit-create":
+			secret := d.recovery
+			if ev.kind == "orbit-create" {
+				secret = ev.data.Key
+			}
+			if ev.kind == "orbit-import" {
+				secret = d.importKey
+			}
+			if !orbitKeyRE.MatchString(secret) {
+				g.notify("orbitInvalid")
+				return
+			}
+			g.attachUser(ev.data)
+			d.importKey = ""
+			if !g.logged() {
+				return
+			}
+			d.recovery = secret
+			if ev.kind != "orbit-login" {
+				if err := storeOrbitKey(g.keyPath(), secret); err != nil {
+					g.enterDesk(OrbitPage)
+					g.notify("orbitInvalid")
+				}
+			}
 		case "sendCode":
 			d.code = ""
 			g.selected = 2

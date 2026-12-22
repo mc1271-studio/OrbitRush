@@ -18,9 +18,9 @@ go test -mod=vendor -count=1 ./...
 if errorlevel 1 goto :fail
 echo [2/2] Compiling the Windows x64 game...
 if not exist dist mkdir dist
-go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist\OrbitRush-1.2.exe .
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist\OrbitRush-1.2.1.exe .
 if errorlevel 1 goto :fail
-echo Ready: "%CD%\dist\OrbitRush-1.2.exe"
+echo Ready: "%CD%\dist\OrbitRush-1.2.1.exe"
 popd
 if /i not "%~1"=="--no-pause" pause
 exit /b 0

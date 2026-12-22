@@ -83,7 +83,7 @@ func TestNetworkScreens(t *testing.T) {
 			continue
 		}
 		g.Lang = lang
-		for _, scene := range []int{Welcome, Home, EmailPage, ProfilePage, PilotHub, LanguagePage, WorldPage, LetterPage, ConflictPage, PlayersPage} {
+		for _, scene := range []int{Welcome, Home, EmailPage, ProfilePage, PilotHub, LanguagePage, WorldPage, LetterPage, ConflictPage, PlayersPage, OrbitPage, ImportPage} {
 			g.enterDesk(scene)
 			g.clock = 32
 			g.desk.syncStatus = "synced"

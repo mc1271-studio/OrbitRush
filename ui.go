@@ -559,7 +559,7 @@ func (g *Game) paintUI() {
 	u := &g.ui
 	u.Engine = &g.e
 	switch g.scene {
-	case Welcome, EmailPage, ProfilePage, PilotHub, WorldPage, SearchPage, LetterPage, ConflictPage, PlayersPage, LanguagePage:
+	case Welcome, EmailPage, ProfilePage, PilotHub, WorldPage, SearchPage, LetterPage, ConflictPage, PlayersPage, LanguagePage, OrbitPage, ImportPage:
 		g.drawDesk()
 	case Home:
 		g.home()
@@ -627,7 +627,7 @@ func (g *Game) paintUI() {
 	// 主界面、飞行、结算和片尾共用同一枚版权标志，原始启动片头保留完整画面。
 	u.tile(18, 687, 230, 25, 4, ink, 160)
 	u.text(30, 699, 13, 0xb8ccdb, "© MC1271 STUDIO")
-	u.right(236, 699, 12, muted, "v1.2.0")
+	u.right(236, 699, 12, muted, "v1.2.1")
 	if a := g.clock - g.desk.pulseAt; g.desk.pulseAt > 0 && a < 20 {
 		u.circle(float64(g.desk.pulseX), float64(g.desk.pulseY), 7+float64(a)*2.1, 2, cyan, 245-12*a)
 	}

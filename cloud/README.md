@@ -1,4 +1,4 @@
-# 星环疾航 1.2 联机服务
+# 星环疾航 1.2.1 联机服务
 
 此目录只用于运营方部署。玩家启动 Windows 游戏无需安装 Node。正式客户端的默认服务地址为 `https://play.mc1271.dpdns.org`。源码和测试包不会自动创建任何线上资源。部署前确认目标区域、账号、用量限制和预算。
 
@@ -34,6 +34,15 @@ npm run deploy -- --custom --dry-run
 | MICROSOFT_CLIENT_ID、MICROSOFT_CLIENT_SECRET | Microsoft Entra Web 应用凭据，填写机密的值 |
 
 Google Web 应用需添加回调 `https://play.mc1271.dpdns.org/v1/oauth/callback/google`。Microsoft Entra 应用需支持组织目录和个人 Microsoft 账号，配置 Web 回调 `https://play.mc1271.dpdns.org/v1/oauth/callback/microsoft` 及委托权限 User.Read。仅使用已授权给星环疾航的应用凭据。服务端持有客户端密钥。游戏仅启动默认浏览器并用一次性设备凭证轮询。请勿打开他人发送的登录链接。
+
+## Orbit Pass 通行证
+
+通行证可独立注册、恢复账号和云存档，无需邮箱或第三方授权。沿用现有数据库，无需额外密钥、Cookie 或数据库迁移。`GET /v1/health` 返回 `orbit: true` 表示服务支持通行证。
+
+1. 通过 HTTPS 向 `POST /v1/orbit/register` 提交空 JSON 对象 `{}`。服务端随机生成 32 字节通行证，注册响应包含 `id`、`name`、`avatar`、`token` 和仅此一次返回的 `key`。请立即将这 64 个小写十六进制字符存入个人密码管理器。
+2. 在其他设备使用 `POST /v1/orbit/login` 提交只含 `key` 的 JSON 对象。成功时返回同一账号的公开资料和新的 30 天会话令牌。此后用会话令牌访问游戏服务。通行证只用于登录，不能作为会话令牌。
+3. 每个 IP 每个整点小时最多注册 12 次、登录 60 次。超限返回 HTTP 429。错误凭证返回 401，封禁返回 403。登录失败不会创建账号。
+4. 通行证与邮箱、Google、Microsoft 账号彼此独立。服务仅存储带类型标识的通行证摘要，无法补发原文。拿到通行证的人可以登录该账号。请勿在截图、反馈、工单、请求日志或代码中暴露凭证。退出登录仅撤销当前会话，通行证仍然有效。遗失且没有备份的通行证不能通过邮箱或显示名找回。
 
 ## 运行约定
 

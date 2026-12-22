@@ -2,7 +2,7 @@ import {Miniflare,convertV4MiniflareOptions,Response as MFResponse} from 'minifl
 import {WebSocket} from 'ws';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {once} from 'node:events';
 const fixture=process.argv.includes('--fixture');
 const secret=()=>randomBytes(32).toString('hex'), admin=secret();
@@ -44,7 +44,7 @@ try{
   const call=async(path,data,token,status=200,method)=>{
     const response=await dispatch(path,data,token,method);
     const content=await response.text();
-    assert.equal(response.status,status,path+' '+content.slice(0,90));
+    assert.equal(response.status,status,path);
     return JSON.parse(content);
   };
   assert.equal((await call('health')).email,true);
@@ -52,6 +52,7 @@ try{
     console.log('READY',url);
     const hold=setInterval(()=>{},60000); await once(process,'SIGTERM'); clearInterval(hold);
   } else {
+    await testPass({call,db});
     await tests({call,dispatch,url});
     await testOAuth();
   }
@@ -174,4 +175,34 @@ async function splitRace(url,group,call) {
     assert.equal((await banned)[0],1008);
     console.log('PASS existing WebSocket disconnected after moderator ban');
   } finally {for(const ws of peers)ws.close();clearTimeout(timer)}
+}
+
+async function testPass({call,db}) {
+  assert.equal((await call('health')).orbit,true);
+  const first=await call('orbit/register',{});
+  assert.deepEqual(Object.keys(first).sort(),['avatar','id','key','name','token']);
+  assert.ok(/^[0-9a-f]{64}$/.test(first.key) && first.key!==first.token);
+  const row=await db.prepare('SELECT principal FROM pilots WHERE id=?').bind(first.id).first();
+  assert.ok(row.principal==='orbit:'+createHash('sha256').update('orbitrush-pass-v1:'+first.key).digest('hex'));
+  await call('save',{revision:0,save:{CreditsG:125}},first.token,200,'PUT');
+  await call('logout',{},first.token);
+  const again=await call('orbit/login',{key:first.key});
+  assert.deepEqual(Object.keys(again).sort(),['avatar','id','name','token']);
+  assert.equal(again.id,first.id);
+  assert.ok(first.token!==again.token);
+  assert.equal((await call('save',undefined,again.token)).save.CreditsG,125);
+  await call('orbit/login',{key:first.token},null,401);
+  await call('orbit/login',{key:'short'},null,401);
+  await call('orbit/login',{key:secret()},null,401);
+  assert.equal((await db.prepare('SELECT COUNT(*) n FROM pilots').first()).n,1);
+  await call('admin/ban',{target:first.id,banned:true},admin);
+  await call('orbit/login',{key:first.key},null,403);
+  await call('me',undefined,again.token,403);
+  await call('admin/ban',{target:first.id,banned:false},admin);
+  await call('orbit/login',{key:first.key});
+  for(let i=1;i<12;i++) await call('orbit/register',{});
+  await call('orbit/register',{},null,429);
+  for(let i=6;i<60;i++) await call('orbit/login',{key:secret()},null,401);
+  await call('orbit/login',{key:first.key},null,429);
+  console.log('PASS Orbit Pass registration, credential storage, restore, invalid key, bans and independent IP limits');
 }
