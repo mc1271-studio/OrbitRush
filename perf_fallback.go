@@ -8,3 +8,7 @@ func shadePixels(pixels []uint32, weights []uint16, stride, height, width int) {
 func convertPixels(dst, src []uint32, stride, height, width int) {
 	convertRowsGo(dst, src, stride, height, width)
 }
+
+func panelPixels(pixels []uint32, stride, height, width int, packed uint32, alpha int) {
+	panelRowsGo(pixels, stride, height, width, packed, alpha)
+}

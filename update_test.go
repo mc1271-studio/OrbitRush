@@ -128,7 +128,7 @@ func TestThreeEndings(t *testing.T) {
 func TestUITranslations(t *testing.T) {
 	for _, row := range strings.Split(strings.TrimSpace(dictionary), "\n") {
 		s := strings.Split(row, "\t")
-		if len(s) != 6 {
+		if len(s) != len(languages)+1 {
 			t.Fatalf("translations %v", s)
 		}
 		for lang := range languages {

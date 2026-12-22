@@ -57,6 +57,10 @@ func (g *Game) pollRace() {
 	}
 }
 func (g *Game) sendRace() {
+	if g.netRace != nil {
+		g.sendOnline()
+		return
+	}
 	if g.link == nil {
 		return
 	}

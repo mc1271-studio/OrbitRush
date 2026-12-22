@@ -1,12 +1,14 @@
-# 星环疾航 · Orbit Rush 1.1.0
+# 星环疾航 · Orbit Rush 1.2.0
 
-MC1271 STUDIO 的 Windows x64 飞行街机游戏。1.1 新增无限模式、双人局域网对决、3 张地图、5 架新飞机、星级与 G 币、结局档案、五种语言以及 MC1271 Vector 字体。
+MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心、云存档和 2 至 8 人公网竞速，机库扩充到 10 架飞机和 18 款涂装。
+
+[English quick start](README.en.md) · [联机服务](cloud/README.md) · [举报管理](admin/README.md) · [原版 1.1](https://github.com/mc1271-studio/OrbitRush/tree/77b5fbf1466e42418e5b4a26b5745cf961065a2b)
 
 ## 快速开始
 
-游戏面向 Windows 10 和 Windows 11 的 64 位 x86 电脑。直接双击 OrbitRush-1.1.exe，无需安装浏览器、游戏引擎或额外的 C++ 运行库。构建未使用数字签名。只有局域网对决会主动建立网络连接。
+游戏面向 Windows 10 和 Windows 11 的 64 位 x86 电脑。直接双击 OrbitRush-1.2.exe，单人和局域网不需要账号或额外运行库。第三方登录通过默认浏览器完成。在线功能依赖服务端部署、登录提供商和邮件配置。源码默认生成未签名程序。
 
-首次启动会播放 MC1271 STUDIO 的 10 秒片头。按回车可跳过，再按两次回车即可在第一条航线起飞。飞行时让白点对准蓝色星环，指引线变绿表示已对准。按住空格可自动瞄准前方目标。红色激光靠升降躲避，绿色十字能修复机体。
+首次启动会播放 MC1271 STUDIO 的 10 秒片头。按回车可跳过，选择「立即游玩」后，再按两次回车即可在第一条航线起飞。飞行时让白点对准蓝色星环，指引线变绿表示已对准。按住空格可自动瞄准前方目标。红色激光靠升降躲避，绿色十字能修复机体。
 
 | 按键 | 用途 |
 | --- | --- |
@@ -21,9 +23,17 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。1.1 新增无限模式、双�
 | F11 或 Alt + 回车 | 窗口与无边框全屏切换 |
 | R | 单人结算界面重试 |
 
-主菜单右上角和「游戏设置」均可切换简体中文、繁体中文、English、日本語和 한국어。内部分辨率可选 1280 × 720 或 1920 × 1080。默认 720p，全屏下可以尝试 1080p。游戏使用 CPU 实时渲染，实际帧率因硬件而异。窗口切换到后台时自动暂停。
+点击登录页或主菜单右上角可直接选择 25 种语言，包含简体中文、繁体中文、英语、日语、韩语和泰米尔语。部分语言使用缩短的说明来适配屏幕，欢迎报告错译。内部分辨率可选 1280 × 720 或 1920 × 1080。默认 720p，全屏下可以尝试 1080p。游戏使用 CPU 实时渲染，实际帧率因硬件而异。窗口切换到后台时自动暂停。
 
-## 三种玩法
+## 账号与存档
+
+- 片头之后可以选择「立即游玩」，也可以设置本地名字与头像。游客进度只在本机。进入菜单后点上方头像，随时可以登录。输入框按 Delete 清空，Backspace 删除一个字符，Tab 切换，回车提交。名字最多 24 个字符，可使用空格，提供 12 个预设头像。
+- 在「邮箱登录或注册」输入邮箱，获取 6 位验证码并提交。首次验证会创建账号。也可选择 Google 或 Microsoft，授权完成后切回游戏。三种方式使用独立账号，请始终使用同一种方式登录。退出后须重新验证，令牌只保留在本次运行内存中。
+- 账号在云端还没有存档时会复制游客进度。若已有关联存档则优先恢复账号进度。游客档与各账号的本地缓存彼此独立。游客存档沿用 1.1 的 pilot.json。账号缓存放在同级 accounts 目录。旧版不会识别新增飞机与涂装，升级前建议保留备份。
+- 起飞、结算、购买、装备和修改设置时本地保存，并在后台同步。云存档保存长期进度，不支持在另一台设备接续半途的战斗。掉线会保留待上传记录，自动重试。发生多端冲突时在飞行员中心选择「重新同步」，保留本机或云端副本，另一份另存为 .bak。等到「已同步」再关闭游戏或切换设备。
+- 同一房间的玩家可看到公开名字、游戏标识和头像。请勿使用敏感信息作为公开名字。飞行员中心支持反馈建议和举报上局对手，建议会转交工作室邮箱，举报只交由管理员查看。输入 3 至 240 字。后台处理说明见 admin 目录。
+
+## 四种玩法
 
 **航线挑战**　达到穿环目标并保留至少 1 点耐久到达终点即可通关。选图页左右键可跨页，鼠标可点击「切换地图」。第 3 条和第 6 条航线会遇到敌方旗舰。可以击毁旗舰赚取 3,500 分，也能选择躲避齐射、飞到终点。
 
@@ -45,14 +55,18 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。1.1 新增无限模式、双�
 3. 另一位玩家点「加入房间」，输入房主显示的 IPv4 地址和四位房间码，保留开头的零。回车切换输入框，退格删一位，Delete 清空。点「连接」后双方倒计时起飞。
 4. 房主监听所选私有 IPv4 地址的 TCP 31271 端口。系统询问时，仅在可信专用网络中允许本游戏通信。若无法连接，检查房间码、所选网卡和网络是否启用了访客隔离。127.0.0.1 只供同机测试，无需公网端口转发。
 
-联机仅交换配对码、航线参数及飞行快照。配对码用于识别房间，通信为明文，成绩由双方各自计算。适合可信局域网内的朋友对战。断线后可以继续单人飞行。没有公网匹配、账号服务或联网排行榜。
+联机仅交换配对码、航线参数及飞行快照。配对码用于识别房间，通信为明文，成绩由双方各自计算。适合可信局域网内的朋友对战。断线后可以继续单人飞行。建议两端都使用 1.2，避免旧版无法显示新飞机。
+
+**公网竞速**　登录后从主菜单或飞行员中心进入。选择相同的地图、难度和区域可进入相同的匹配池。有全球、亚太、欧洲、北美四个选择。两名玩家到场后进入八秒倒计时，满八人立即开赛，后来的玩家进入下一间房。屏幕显示实时成绩和网络往返时间，比赛结束后可查看名次或选择举报。同分时稳定按账号 ID 排序。
+
+游戏在本机模拟飞行，约每秒发送 10 次状态，接收端对远端飞机位置进行平滑。跨国时距离和网络拥塞仍会影响延迟。比赛使用各客户端上报的成绩，适合休闲对战。若暂时无法登录或匹配，离线游戏、无限飞行和双人局域网仍然可用。
 
 ## 机库与存档
 
 - 成功穿环获得 23 能量和 3 G。连续穿环会提高得分。漏环或机体受损会清空连击。普通击破加 8 能量。结算时每个击破加 2 G，每颗本局评级星加 25 G，带回一枚晶片另加 30 G。
 - 通关获一星。最多漏两环获二星。全环且无伤获三星。每条航线、每档难度保留最高星级，累计上限 54 星。重玩可以刷 G 币，重复获得同一评级不会增加累计星数。
 - 进入「飞机库」按左右键预览飞机，点击购买或装备。星级决定购买与升级资格，升级不扣星。可升级三次，门槛为下表所需星级再加 2、5、9 星。每升一级额外增加 0.25 秒护盾时间，第二次升级额外增加 1 点耐久，第三次升级再缩短武器冷却。
-- 点颜色预览涂装，确认应用后生效。极光蓝、日珥橙、星云紫免费，星海绿、绯红和流金各 60 G。解锁的涂装可在所有机型间共享。
+- 点颜色预览涂装，确认应用后生效。极光蓝、日珥橙、星云紫免费，其余 15 种涂装各 60 G。点选下方色块可以预览，确认后才会付款。解锁的涂装可在所有机型间共享。
 - 「飞行记录」按难度分别计算单人通关率，公式为通关次数 ÷ 出发次数。重开和提前退出都保留这次出发。无限模式及联机不计入该比率。
 - 每张地图有一枚金色记忆晶片。通关后才能带回。游戏共 3 个结局，其中 2 个隐藏。进入「飞行记录 → 结局档案」可查看收集进度并重播已解锁的结局。文末附可折叠的解锁提示。
 - 沿用 1.0 的本地存档位置 `%APPDATA%\MC1271\OrbitRush\pilot.json`。首次读取旧存档时保留原有记录、难度和设置，每颗已获星补发 25 G。新存档格式在下一次保存时写入。切换版本前建议先复制存档，避免旧版保存时丢掉新增字段。
@@ -65,6 +79,10 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。1.1 新增无限模式、双�
 | 彗星 | 3 | 200 G | 基础开火间隔由 10 帧降至 7 帧 |
 | 幻影 | 5 | 300 G | 基础护盾时长约 5.83 秒 |
 | 日冕 | 8 | 475 G | 额外 1 点耐久，机动、护盾和开火速度都有提升 |
+| 凌波 | 2 | 125 G | 双环机翼，高机动 |
+| 玄武 | 5 | 280 G | 重装机体，耐久增加 3 点 |
+| 雷隼 | 7 | 425 G | 脉冲炮，基础射速每秒 10 发 |
+| 星鲸 | 10 | 580 G | 额外 1 点耐久，基础护盾持续 6 秒 |
 
 ## 编译
 
@@ -77,14 +95,14 @@ $env:GOOS = "windows"
 $env:GOARCH = "amd64"
 $env:CGO_ENABLED = "0"
 go test -mod=vendor -count=1 ./...
-go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.1.exe .
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.exe .
 ```
 
 在 Linux amd64 上交叉编译时运行下列命令。
 
 ```bash
 go test -mod=vendor -count=1 ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.1.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.exe .
 ```
 
 ### 引擎和代码导航
@@ -97,11 +115,13 @@ Orbit 3D 用 Go 实现向量、相机、近裁剪、三角形光栅化、深度�
 | landmarks.go、expedition.go、world.go | 六个场景、特效与片头解码 |
 | game.go、progress.go、boss.go | 游戏循环、无限航线、碰撞、战斗、升级及存档 |
 | lan.go、race.go | TCP 配对、异步快照和双人对决 |
+| account.go、network_ui.go、online.go | 登录、资料、离线副本、冲突处理、区域匹配和 WebSocket 比赛 |
+| cloud、admin | Cloudflare Workers、D1、Durable Objects、模拟第三方服务测试和 C# 管理程序 |
 | navigation.go、ui.go、hud.go、strings.go | 菜单、操作、仪表和本地化 |
 | endings.go | 三段实时渲染的多镜头结局 |
 | audio.go、win_audio_windows.go | 工作室启动声标、配乐、音效和输出 |
-| native/pixels.cpp、perf_windows_amd64.s | C++17 SSE2 像素转换及菜单渐变、Win64 调用桥 |
-| assets/strings.tsv | 200 条文本，列顺序为键名、简中、繁中、英文、日文、韩文 |
+| native/pixels.cpp、perf_windows_amd64.s | C++17 SSE2 像素转换、半透明面板及菜单渐变、Win64 调用桥 |
+| assets/strings.tsv | 264 条文本，25 种语言的顺序见 strings.go |
 | buildtools、winres、vendor | 资源生成脚本、图标版本信息和依赖源码 |
 
 修改 C++ 源码后，用 Clang 执行 native/Build-Native.cmd 或 native/build.sh 重新生成 pixels_windows_amd64.syso，再按上文构建。详见 native/README.md。使用 Go 的 `-tags purego` 可选择不调用 C++ 加速路径。
@@ -113,12 +133,15 @@ Orbit 3D 用 Go 实现向量、相机、近裁剪、三角形光栅化、深度�
 - `python buildtools/typeface.py` 使用 FontTools 生成原创 MC1271 Vector Bold 展示字体。该字体包括数字、拉丁大写、标题所需的特定汉字和符号。正文保留覆盖更多字符的界面字体。
 - `sh buildtools/font.sh` 用 pyftsubset 从 Noto Sans CJK Bold 字体集合中提取界面所需字形。默认读取 Debian 字体位置，可传入集合路径。新增译文后应重建字形子集。
 - `sh buildtools/intro.sh` 从 buildtools/MC1271-Intro.mp4 提取 30 fps 的 300 帧画面。源片尺寸 910 × 512，游戏播放时替换为自制声标。
-- Linux 下设置 `PREVIEW_FILE="$PWD/OrbitRush-1.1-Preview.mp4" go test -run '^TestPreviewVideo$' -count=1 -timeout=10m` 可用 FFmpeg 离屏导出带声音的剪辑。预览使用测试存档余额和模拟按键，不写玩家存档。
+- Linux 下设置 `PREVIEW_FILE="$PWD/OrbitRush-1.2-Preview.mp4" go test -run '^TestPreviewVideo$' -count=1 -timeout=10m` 可用 FFmpeg 离屏导出带声音的剪辑。设置 PREVIEW_LANG=en 导出英文，其余默认为中文。预览使用测试存档余额、模拟按键与本地模拟对手，不写玩家存档。
 - `go test -race -count=1 ./...` 可在支持 Go 并发检测且具备 C 工具链的开发环境中检查协程。网络测试仅使用回环地址和内存连接，不需要局域网对手。
+
+- 若要运行完整本地集成测试，先进入 cloud 运行 npm ci 和 npm test。回到项目根目录，执行 sh cloud/test-client.sh，在隔离的本地服务上启动 8 个客户端。需要 Node.js 24、Go 和 POSIX shell。
+- 可运行 Windows PowerShell 中的 `./buildtools/Sign-Windows.ps1 -InputFile ./dist/OrbitRush-1.2.exe` 调用电脑证书库中的代码签名证书。需要可用的私钥和时间戳服务，脚本会验证签名并保留原始文件。
 
 ### 字体与素材
 
-MC1271 STUDIO 的启动影片由用户提供。MC1271 Vector 为本项目绘制的展示字体。Noto Sans CJK SC 和 Space Grotesk Bold 的许可与 Go 许可在 assets 目录内。golang.org/x/image 和 golang.org/x/text 的许可在 vendor 目录内。源码包没有私人证书、签名密钥或真实存档。
+MC1271 STUDIO 的启动影片由用户提供。MC1271 Vector 为本项目绘制的展示字体。Noto Sans CJK SC、世界文字用字体和 Space Grotesk Bold 的许可与 Go 许可在 assets 目录内。github.com/gorilla/websocket、golang.org/x/image 和 golang.org/x/text 的许可在 vendor 目录内。源码包没有私人证书、签名密钥或真实存档。
 
 <details>
 <summary>隐藏结局解锁提示（含剧透）</summary>

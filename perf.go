@@ -48,3 +48,21 @@ func convertRowsGo(dst, src []uint32, stride, height, width int) {
 		}
 	}
 }
+
+// 只加速铺满整像素的中间行。抗锯齿边、圆角、非整数边界仍交给 UI.span。
+// 与原始光栅器一致，stride 以 uint32 像素计。
+func blendPanel(pixels []uint32, stride, height, width int, color uint32, alpha int) {
+	if alpha < 0 || alpha > 256 || width < 1 || stride < width || height < 1 || width > len(pixels) || (height-1) > (len(pixels)-width)/stride {
+		return
+	}
+	panelPixels(pixels, stride, height, width, pack(color), alpha)
+}
+
+func panelRowsGo(pixels []uint32, stride, height, width int, packed uint32, alpha int) {
+	for y := 0; y < height; y++ {
+		line := pixels[y*stride : y*stride+width]
+		for x, v := range line {
+			line[x] = blend(v, packed, alpha)
+		}
+	}
+}

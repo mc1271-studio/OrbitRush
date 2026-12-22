@@ -16,12 +16,14 @@
 
 `orbit_shade` 为菜单生成深色渐变。预先计算并缓存两种分辨率使用的固定点权重，按行访问连续内存，并用 SSE2 的 16 位乘法和饱和打包处理四个像素。只修改左侧覆盖区。
 
-`perf_windows_amd64.s` 只提供静态符号的地址。Go 通过 `syscall.SyscallN` 在标准 Win64 栈上调用两种函数，每种效果每帧最多调用一次。所有原生函数均同步执行，无堆分配，不保留参数地址。
+`orbit_panel` 在半透明弹窗和平铺面板中混合背景。每次调用处理至少 8192 个整像素，色值和透明度先展开为独立的 16 位分量，逐行计算。倾斜边缘和亚像素边界仍由原有的抗锯齿逻辑处理。
+
+`perf_windows_amd64.s` 只提供静态符号的地址。Go 通过 `syscall.SyscallN` 在标准 Win64 栈上调用这三种函数。所有原生函数均同步执行，无堆分配，不保留参数地址。
 
 在 Windows x64 的项目目录运行以下命令可对比本机使用 C++ 和上一版逐列混色、双像素转换的耗时。该测试只度量两个像素处理步骤。Linux 版本默认执行 Go 回退实现。
 
 ```powershell
-go test -run "^TestPixelKernels$" -count=1 -v
+go test -run "^Test(PixelKernels|PanelPixels|PanelAntialias)$" -count=1 -v
 go test -run "^$" -bench "^BenchmarkPixels$" -benchtime=500ms -count=3
 ```
 

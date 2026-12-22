@@ -63,3 +63,34 @@ extern "C" void orbit_shade(Pixel* pixels, const Weight* weights,
         pixels += stride;
     }
 }
+
+// 舱库、登录窗口、暂停框等大块半透明面板。每次只处理四角斜边以内的整行，
+// 预展开的 16 位乘数和偏置在整个矩形内相同，透明度与界面 blend 路径一致。
+// 颜色权重在 Go 端按 RGBA 顺序准备，最后一个分量为 0*alpha + 255*256。
+extern "C" void orbit_panel(Pixel* pixels, unsigned stride, unsigned height, unsigned width,
+                            long long weights, long long bias) {
+    const auto gain = _mm_set1_epi64x(weights);
+    const auto offset = _mm_set1_epi64x(bias);
+    const auto zero = _mm_setzero_si128();
+    const auto pair = [gain,offset](__m128i value) {
+        return _mm_srli_epi16(_mm_add_epi16(offset,_mm_mullo_epi16(value,gain)),8);
+    };
+    for (unsigned y=0; y<height; ++y) {
+        unsigned x=0;
+        for (; x+4<=width; x+=4) {
+            const auto v = load(pixels+x);
+            const auto lo = pair(_mm_unpacklo_epi8(v,zero));
+            const auto hi = pair(_mm_unpackhi_epi8(v,zero));
+            store(pixels+x,_mm_packus_epi16(lo,hi));
+        }
+        for (; x<width; ++x) {
+            const auto v = _mm_cvtsi32_si128(pixels[x]);
+            const auto lo = pair(_mm_unpacklo_epi8(v,zero));
+            pixels[x] = _mm_cvtsi128_si32(_mm_packus_epi16(lo,lo));
+        }
+        // 传入的矩形可以从最后一行的非零偏移处结束。
+        if (y+1<height) {
+            pixels += stride;
+        }
+    }
+}

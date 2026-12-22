@@ -50,7 +50,7 @@ func validSnapshot(s RaceState) bool {
 	// 正向区间判断同时拒绝 NaN 和无穷值，避免非法索引或极端坐标进入渲染器。
 	return s.X >= -50 && s.X <= 50 && s.Y >= -50 && s.Y <= 50 && s.Distance >= 0 && s.Distance <= 1e7 &&
 		s.HP >= 0 && s.HP <= 100 && s.Hits >= 0 && s.Hits <= 65535 && s.Score >= 0 && s.Score <= 100000000 &&
-		s.Plane >= 0 && s.Plane < 6 && s.Paint >= 0 && s.Paint < 6
+		s.Plane >= 0 && s.Plane < fleetCount && s.Paint >= 0 && s.Paint < paintCount
 }
 func lanIP(ip string) bool {
 	a, err := netip.ParseAddr(ip)

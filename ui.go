@@ -99,6 +99,14 @@ func (u *UI) mask(text string, size int) *image.Alpha {
 	if a := u.cache[key]; a != nil {
 		return a
 	}
+	if !english && !vector {
+		im := u.internationalMask(size, text)
+		if len(u.cache) > 380 {
+			clear(u.cache)
+		}
+		u.cache[key] = im
+		return im
+	}
 	bounds, _ := font.BoundString(f, text)
 	left, top := bounds.Min.X.Floor()-1, bounds.Min.Y.Floor()-1
 	im := image.NewAlpha(image.Rect(0, 0, bounds.Max.X.Ceil()-left+1, bounds.Max.Y.Ceil()-top+1))
@@ -176,8 +184,21 @@ func (u *UI) tile(x, y, w, h, cut int, col uint32, alpha int) {
 	bot := int(float64(y+h)*u.s + .5)
 	top := int(float64(y)*u.s + .5)
 	x0, x1 := float64(x)*u.s, float64(x+w)*u.s
-	for j := max(0, top); j < min(u.h, bot); j++ {
-		u.span(j, x0+max(0, float64(cut)*u.s-float64(j-top)), x1-max(0, float64(cut)*u.s-float64(bot-1-j)), col, alpha)
+	row, stop := max(0, top), min(u.h, bot)
+	corner := int(math.Ceil(float64(cut) * u.s))
+	first, last := max(row, top+corner), min(stop, bot-corner)
+	l, r := max(0, int(x0)), min(u.w, int(x1))
+	if alpha > 0 && alpha < 256 && first < last && r > l && (last-first)*(r-l) >= 8192 && x0 == math.Trunc(x0) && x1 == math.Trunc(x1) {
+		blendPanel(u.px[first*u.w+l:], u.w, last-first, r-l, col, alpha)
+	} else {
+		first = stop
+	}
+	for ; row < stop; row++ {
+		if row == first {
+			row = last - 1
+			continue
+		}
+		u.span(row, x0+max(0, float64(cut)*u.s-float64(row-top)), x1-max(0, float64(cut)*u.s-float64(bot-1-row)), col, alpha)
 	}
 }
 func (u *UI) line(x, y, X, Y, w float64, c uint32, alpha int) {
@@ -372,6 +393,13 @@ func (g *Game) home() {
 				u.icon(x+22, y+h/2, map[int]int{4: 2, 5: 1, 6: 3, 8: 4}[i], col)
 			}
 			u.fit(x+43, y+h/2, 16, w-51, col, b.label, -1)
+		case i == 10:
+			u.pilotIcon(x+25, y+20, 15, g.desk.user.Avatar)
+			u.fit(x+50, y+20, 17, w-62, col, b.label, -1)
+		case i == 11:
+			u.icon(x+30, y+h/2, 2, col)
+			u.fit(x+61, y+h/2, 21, w-102, col, b.label, -1)
+			u.chev(x+w-26, y+h/2, col)
 		default:
 			u.circle(float64(x+23), float64(y+20), 10, 1.7, col, 256)
 			u.line(float64(x+15), float64(y+20), float64(x+31), float64(y+20), 1.4, col, 256)
@@ -479,7 +507,7 @@ func (g *Game) garage() {
 	p := g.Profile
 	p.Plane = i
 	u.fit(73, 112, 34, 355, white, g.t("hangar"), -1)
-	u.right(463, 112, 19, amber, fmt.Sprintf("0%d / 06", i+1))
+	u.right(463, 112, 19, amber, fmt.Sprintf("%02d / %02d", i+1, fleetCount))
 	u.fit(270, 188, 26, 246, white, p.plane(i), 0)
 	u.fit(73, 239, 17, 436, cyan, p.t(fmt.Sprintf("ability%d", i)), -1)
 	text := fmt.Sprintf("MK %d", p.Rank[i]+1)
@@ -495,8 +523,8 @@ func (g *Game) garage() {
 		u.right(x+178, y, 16, white, val)
 	}
 	u.fit(73, 644, 15, 488, muted, g.t("starRule"), -1)
-	u.tile(679, 627, 532, 42, 8, ink, 196)
-	u.fit(945, 648, 16, 501, white, g.t("tintTip"), 0)
+	g.liveryPalette()
+	u.fit(915, 643, 16, 588, white, g.t("tintTip"), 0)
 }
 func (g *Game) logs() {
 	u := &g.ui
@@ -531,10 +559,15 @@ func (g *Game) paintUI() {
 	u := &g.ui
 	u.Engine = &g.e
 	switch g.scene {
+	case Welcome, EmailPage, ProfilePage, PilotHub, WorldPage, SearchPage, LetterPage, ConflictPage, PlayersPage, LanguagePage:
+		g.drawDesk()
 	case Home:
 		g.home()
 	case Flight:
 		g.hud()
+		if g.netRace != nil {
+			g.drawStandings(false)
+		}
 	case Ending:
 		g.subtitles()
 	case Hangar:
@@ -560,7 +593,7 @@ func (g *Game) paintUI() {
 		case Stats:
 			g.logs()
 		case Credits:
-			g.heading("ORBIT  RUSH   /   1.1", g.t("credits"))
+			g.heading("ORBIT  RUSH   /   1.2", g.t("credits"))
 			u.tile(242, 157, 796, 367, 14, ink, 212)
 			for i, v := range []string{"MC1271 STUDIO", "Mc1271", "OpenAI Codex", "Orbit 3D   /   Go + C++", "MC1271 Vector", "Noto Sans CJK   /   Space Grotesk", g.t("synth")} {
 				y := 195 + 48*i
@@ -583,14 +616,21 @@ func (g *Game) paintUI() {
 			u.center(640, 192, 16, cyan, "ORBIT   RUSH")
 			u.center(640, 242, 40, white, g.t("paused"))
 		case Result:
-			g.report()
+			if g.netRace != nil {
+				g.drawStandings(true)
+			} else {
+				g.report()
+			}
 		}
 		g.commonButtons()
 	}
 	// 主界面、飞行、结算和片尾共用同一枚版权标志，原始启动片头保留完整画面。
 	u.tile(18, 687, 230, 25, 4, ink, 160)
 	u.text(30, 699, 13, 0xb8ccdb, "© MC1271 STUDIO")
-	u.right(236, 699, 12, muted, "v1.1.0")
+	u.right(236, 699, 12, muted, "v1.2.0")
+	if a := g.clock - g.desk.pulseAt; g.desk.pulseAt > 0 && a < 20 {
+		u.circle(float64(g.desk.pulseX), float64(g.desk.pulseY), 7+float64(a)*2.1, 2, cyan, 245-12*a)
+	}
 	if g.noticeTime > 0 || g.saveError {
 		msg := g.notice
 		if g.saveError {

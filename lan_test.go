@@ -38,7 +38,7 @@ func TestAddressAndStates(t *testing.T) {
 			t.Fatalf("accepted code %q", code)
 		}
 	}
-	for _, s := range []RaceState{{Plane: 6}, {Paint: 6}, {HP: -5}, {Score: 2000000000}, {Hits: -1}, {X: math.NaN()}, {Distance: math.Inf(1)}, {Y: math.Inf(-1)}} {
+	for _, s := range []RaceState{{Plane: fleetCount}, {Paint: paintCount}, {HP: -5}, {Score: 2000000000}, {Hits: -1}, {X: math.NaN()}, {Distance: math.Inf(1)}, {Y: math.Inf(-1)}} {
 		if validSnapshot(s) {
 			t.Fatalf("invalid snapshot accepted: %+v", s)
 		}
@@ -48,7 +48,7 @@ func TestAddressAndStates(t *testing.T) {
 			t.Fatalf("invalid race config: %+v", cfg)
 		}
 	}
-	for _, s := range []RaceState{{Plane: 6}, {Paint: 6}, {X: math.Inf(1)}, {Distance: math.NaN()}} {
+	for _, s := range []RaceState{{Plane: fleetCount}, {Paint: paintCount}, {X: math.Inf(1)}, {Distance: math.NaN()}} {
 		packet := packState(s)
 		if _, ok := packet.state(); ok {
 			t.Fatalf("invalid incoming snapshot: %+v", s)
@@ -60,7 +60,7 @@ func checkSnapshots(t *testing.T, host, guest *Link, cfg RaceConfig) {
 	if raceEvent(t, host, "start").Config != cfg || raceEvent(t, guest, "start").Config != cfg {
 		t.Fatal("wrong startup configuration")
 	}
-	a := RaceState{X: -3.001, Y: 4.68, Distance: 130, Score: 2208, HP: 8, Hits: 12, Plane: 5, Paint: 5}
+	a := RaceState{X: -3.001, Y: 4.68, Distance: 130, Score: 2208, HP: 8, Hits: 12, Plane: fleetCount - 1, Paint: paintCount - 1}
 	b := RaceState{X: 4.1, Y: -6.1, Distance: 1474.221, Score: 27800, HP: 2, Hits: 19, Plane: 3, Paint: 4, Done: true, Win: true}
 	host.Send(a)
 	guest.Send(b)

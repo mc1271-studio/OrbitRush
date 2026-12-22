@@ -1,6 +1,6 @@
 package main
 
-// 六种机型使用同一组挂点。推进器位于 (±1, 0, -2.52)，
+// 十种机型使用同一组挂点。推进器位于 (±1, 0, -2.52)，
 // 导航灯位于 (±3.3, 0.12, -2.44)，武器发射点位于 (±1.8, 0, 1)。
 // 机库载入时生成一次网格，飞行时只需更新姿态。
 func fleetModel(i int, paint uint32) Mesh {
@@ -16,6 +16,14 @@ func fleetModel(i int, paint uint32) Mesh {
 		mirageHull(&body, &wing, paint)
 	case 5:
 		heliosHull(&body, &wing, paint)
+	case 6:
+		rippleHull(&body, &wing, paint)
+	case 7:
+		tortoiseHull(&body, &wing, paint)
+	case 8:
+		thunderHull(&body, &wing, paint)
+	case 9:
+		starwhaleHull(&body, &wing, paint)
 	default:
 		return fighter(paint)
 	}
@@ -258,4 +266,161 @@ func heliosHull(b, m *Mesh, paint uint32) {
 	strut(m, V{1.07, -.315, -1.172}, V{1.965, -.794, -2.17}, .098, .017, ivory)
 	b.loft(0, []rib{{-2.401, .205, 0, 0}, {-2.4, .205, .156, .212}, {-2.393, .205, .201, .257}, {-2.332, .202, .274, .31}}, 6, sun, hot, brass)
 	fleetGun(m, sun)
+}
+
+// 凌波。沿倾斜的椭圆扫过五段翼型，保留中间的通孔和不连续的导光条。
+func rippleHull(b, m *Mesh, paint uint32) {
+	const pearl, teal, mint = 0xd6fff4, 0x0098a4, emit + 0x51ffcc
+	b.loft(0, []rib{{-2.49, -.08, 0, 0}, {-2.16, -.05, .26, .27}, {-1.26, .09, .52, .42}, {.04, .17, .71, .53}, {1.76, .07, .545, .38}, {2.71, -.04, .38, .29}, {3.68, .04, .216, .17}, {4.15, .12, 0, 0}}, 10, teal, paint, pearl, teal, pearl, paint, pearl)
+	canopy(b, 1.04, .612, .83, 0x07424c, teal)
+	fleetDrive(m, .447, pearl, mint)
+	m.panel([]V{{.29, .33, 1.96}, {1.92, .26, .64}, {2.24, .15, -.38}, {1.36, .22, -1.9}, {.42, .34, -.81}}, .44, teal, dark)
+	m.panel([]V{{.52, .39, 1.56}, {1.51, .36, .57}, {1.36, .32, -1.43}, {.79, .44, -.8}}, .125, paint, teal)
+	pos := func(i int, w, h float64) V {
+		t := 2 * pi * float64(i) / 32
+		x := (1.14 + w) * sin(t)
+		z := (1.76 + w) * cos(t)
+		return V{2.31 + x, .451 + .297*x + .093*z + h, z - .25 - .341*x}
+	}
+	for i := 0; i < 32; i++ {
+		section := func(u, v, q, r float64, c uint32) {
+			m.quad(pos(i, u, v), pos(i+1, u, v), pos(i+1, q, r), pos(i, q, r), c)
+		}
+		section(-.232, -.071, -.218, .036, mint)
+		section(-.218, .036, -.047, .168, paint)
+		section(-.047, .168, .188, .093, pearl)
+		edge := uint32(teal)
+		if i%8 >= 5 {
+			edge = mint
+		}
+		section(.188, .093, .235, 0, edge)
+		section(.235, 0, -.036, -.141, teal)
+		section(-.036, -.141, -.232, -.071, dark)
+	}
+	// 环下悬臂、腹鳍和尾端识别灯。
+	m.panel([]V{{.51, .18, -1.16}, {1.85, .21, -1.39}, {3.34, .131, -2.438}, {1.39, .119, -1.96}}, .196, pearl, teal)
+	strut(m, pos(13, .01, 0), V{3.3, .12, -2.44}, .113, .044, paint)
+	strut(m, V{1.4, .21, -1.85}, V{3.3, .12, -2.44}, .069, .035, mint)
+	m.panel([]V{{.48, -.18, .05}, {1.53, -.96, -1.71}, {1.69, -1.031, -2.36}, {.46, -.16, -1.76}}, .07, teal, pearl)
+	strut(m, V{1.69, -1.05, -2.36}, V{.53, -.2, -1.88}, .026, .054, mint)
+	fleetGun(m, mint)
+}
+
+// 玄武。左右舷独立的复合甲壳，逐层收窄的装甲之间留出散热缝。
+func tortoiseHull(b, m *Mesh, paint uint32) {
+	const green, gold, carbon, lamp = 0x327158, 0xe8b464, 0x162731, emit + 0xc6ff6a
+	b.loft(0, []rib{{-2.55, .02, 0, 0}, {-2.48, .1, .593, .452}, {-1.81, .16, .92, .79}, {-.75, .21, 1.22, .923}, {.41, .16, 1.12, .92}, {1.47, .13, .98, .71}, {2.65, -.011, .65, .456}, {2.998, -.123, .43, .198}, {3.07, -.144, 0, 0}}, 8, carbon, green, carbon, green, paint, green, gold, black)
+	canopy(b, 1.14, .665, 1.53, 0x093852, gold)
+	b.box(V{0, .18, -2.55}, V{.93, .42, .101}, carbon)
+	for i := -2; i <= 2; i++ {
+		b.box(V{.16 * float64(i), .18, -2.621}, V{.078, .28, .05}, lamp)
+	}
+	fleetDrive(m, .622, carbon, lamp)
+	m.panel([]V{{.41, .34, 1.662}, {2.53, .32, 1.78}, {3.372, .16, .74}, {3.48, .1, -1.603}, {3.29, .12, -2.44}, {.695, .125, -1.918}}, .596, carbon, steel)
+	m.loft(2.53, []rib{{-2.392, .04, 0, 0}, {-2.36, .04, .512, .514}, {-2.103, .052, .658, .556}, {-1.74, .11, .741, .709}, {.91, .11, .758, .697}, {1.45, .056, .552, .554}, {1.61, 0, 0, 0}}, 8, carbon, green, gold, green, paint, carbon)
+	// 将背甲切成三片拱面，每片单独带护角和金属窄边。
+	for j := 0; j < 3; j++ {
+		z := 1.481 - float64(j)*1.1
+		h := []float64{1.14, 1.431, 1.16}[j]
+		x := []float64{3.15, 3.74, 3.34}[j]
+		arc := func(d float64) [5]V {
+			return [5]V{{0, h - .13, z + d}, {.771, h, z + d}, {x * .54, h - .125, z + d - .18}, {x * .87, h - .411, z + d - .334}, {x, h - .776, z + d - .58}}
+		}
+		edge, face, back := arc(0), arc(-.106), arc(-1.037)
+		for k, c := range []uint32{green, paint, green, carbon} {
+			m.quad(edge[k], edge[k+1], face[k+1], face[k], gold)
+			m.quad(face[k], face[k+1], back[k+1], back[k], c)
+			m.quad(back[k], back[k+1], back[k+1].add(V{0, -.291, 0}), back[k].add(V{0, -.291, 0}), carbon)
+		}
+		strut(m, edge[4], back[4], .066, .072, gold)
+		strut(m, edge[2], face[2].lerp(back[2], .58), .05, .054, lamp)
+	}
+	for i := 0; i < 3; i++ {
+		m.box(V{2.54, -.072 + .146*float64(i), -2.408}, V{.711, .077, .059}, lamp)
+	}
+	strut(m, V{3.421, .26, -1.214}, V{3.3, .12, -2.44}, .119, .07, gold)
+	strut(m, V{3.456, .3, -1.66}, V{3.3, .12, -2.44}, .049, .042, lamp)
+	m.loft(1.8, []rib{{.68, 0, .342, .436}, {1.56, 0, .282, .316}, {1.831, 0, .207, .233}, {2.368, 0, .207, .229}, {2.43, 0, 0, 0}}, 8, steel, gold, carbon, lamp)
+}
+
+// 雷隼。折线翼的内外两段分别前掠、后掠，前端为两门分体式脉冲炮。
+func thunderHull(b, m *Mesh, paint uint32) {
+	const yellow, blue, volt, coal = 0xffbb14, 0x284c9f, emit + 0x80edff, 0x132038
+	b.loft(0, []rib{{-2.359, .01, 0, 0}, {-2.346, .01, .47, .34}, {-1.27, .052, .73, .454}, {.49, .111, .71, .539}, {1.76, .08, .377, .36}, {3.28, .02, .229, .204}, {4.326, .125, 0, 0}}, 6, coal, blue, yellow, coal, paint, yellow)
+	canopy(b, .879, .6, .631, 0x072553, yellow)
+	fleetDrive(m, .504, blue, volt)
+	m.panel([]V{{.276, .18, 1.71}, {1.93, .15, 1.26}, {2.163, .199, -.377}, {1.206, .223, -1.763}, {.381, .266, -1.16}}, .416, blue, dark)
+	// 闪电形主翼由折线相连的窄截面构成。
+	blade := [][2]V{
+		{{.61, .29, 1.56}, {.62, .248, -1.384}},
+		{{1.39, .292, .091}, {1.356, .232, -1.71}},
+		{{2.23, .403, 1.81}, {2.113, .298, -.052}},
+		{{3.76, .873, -1.68}, {3.347, .409, -2.278}},
+	}
+	for j, upper := range []uint32{yellow, paint, yellow} {
+		a, d := blade[j][0], blade[j][1]
+		bb, c := blade[j+1][0], blade[j+1][1]
+		m.panel([]V{a, bb, c, d}, .198, upper, coal)
+		strut(m, a, bb, .075, .041, volt)
+		strut(m, d, c, .095, .057, blue)
+		strut(m, a.lerp(d, .37).add(V{0, .041, 0}), bb.lerp(c, .37).add(V{0, .046, 0}), .077, .049, coal)
+	}
+	strut(m, blade[3][0], V{3.3, .12, -2.44}, .098, .034, volt)
+	m.loft(1.8, []rib{{-1.56, .28, 0, 0}, {-1.54, .28, .233, .231}, {-.78, .255, .392, .394}, {.443, .146, .337, .337}, {.927, .08, .286, .306}, {1.103, .06, .188, .197}, {3.11, .055, .092, .093}, {3.177, .052, 0, 0}}, 8, volt, coal, paint, yellow, coal, volt, emit+0xffffff)
+	for _, d := range []float64{-.199, .199} {
+		strut(m, V{1.8 + d, .03, .871}, V{1.8 + d*.85, .05, 3.461}, .101, .086, coal)
+		strut(m, V{1.8 + d, .147, 1.261}, V{1.8 + d*.85, .145, 3.46}, .032, .028, yellow)
+	}
+	for j := 0; j < 3; j++ {
+		z := 1.18 + .45*float64(j)
+		m.box(V{1.8, .031, z}, V{.69, .291, .146}, blue)
+		m.box(V{1.8, .19, z}, V{.287, .046, .097}, volt)
+	}
+	m.panel([]V{{.493, .408, .36}, {1.369, 1.572, -1.791}, {1.623, 1.81, -2.75}, {.79, .407, -1.98}}, .13, blue, coal)
+	strut(m, V{.51, .431, .19}, V{1.39, 1.58, -1.814}, .081, .04, yellow)
+	strut(m, V{1.39, 1.58, -1.814}, V{1.623, 1.81, -2.75}, .045, .031, volt)
+	strut(m, V{.812, .462, -1.99}, V{1.623, 1.81, -2.75}, .081, .03, paint)
+	m.panel([]V{{.793, -.29, -.45}, {2.631, -.88, -1.87}, {2.89, -.989, -2.59}, {.91, -.318, -1.61}}, .11, yellow, blue)
+}
+
+// 星鲸。宽阔的穹顶及鲸尾稳定翼。胸鳍边缘逐段放样，翼梢略向下折。
+func starwhaleHull(b, m *Mesh, paint uint32) {
+	const indigo, sea, pearl, trail = 0x2c317e, 0x0797ce, 0xdcf6ff, emit + 0x62ffd5
+	b.loft(0, []rib{{-2.48, .15, 0, 0}, {-2.41, .162, .298, .236}, {-1.19, .331, .644, .431}, {-.094, .291, .939, .683}, {1.286, .212, 1.17, .893}, {2.18, .147, .976, .744}, {2.98, .117, .691, .596}, {3.421, .063, .291, .291}, {3.529, 0, 0, 0}}, 14, trail, indigo, paint, indigo, sea, pearl, paint, pearl)
+	canopy(b, 1.135, .849, 1.058, 0x104584, pearl)
+	fleetDrive(m, .46, indigo, trail)
+	m.panel([]V{{.45, .13, 2.517}, {1.751, .169, 1.29}, {2.037, .135, -.32}, {1.21, .11, -1.937}, {.31, .186, -1.18}}, .343, indigo, dark)
+	arc := func(i int) (V, V) {
+		u := float64(i) / 13
+		x := .776 + 3.065*u
+		y := .361 + .356*sin(u*pi) - .55*u*u
+		z := 1.89 - 3.267*u*u
+		return V{x, y, z}, V{x, y - .114 - .269*sin(u*pi), z - 2.966*(1-u) - .114}
+	}
+	for j := 0; j < 13; j++ {
+		a, d := arc(j)
+		bb, c := arc(j + 1)
+		m.panel([]V{a, bb, c, d}, .189, indigo, pearl)
+		lift := V{0, .028, 0}
+		m.quad(a.add(lift), bb.add(lift), bb.lerp(c, .45).add(lift), a.lerp(d, .45).add(lift), paint)
+		strut(m, a, bb, .069, .065, pearl)
+		strut(m, d, c, .051, .042, trail)
+		if j > 1 && j < 11 {
+			p := a.lerp(d, .33).add(V{0, .067, 0})
+			m.box(p, V{.102, .037, .089}, trail)
+		}
+	}
+	// 尾柄向上拱起，两侧横向尾叶。
+	strut(m, V{.08, .553, -.74}, V{.17, 1.148, -2.124}, .188, .143, sea)
+	m.panel([]V{{0, 1.237, -1.944}, {1.097, 1.493, -1.631}, {2.388, 1.69, -1.82}, {1.327, 1.461, -2.743}, {0, 1.196, -2.353}}, .144, indigo, pearl)
+	strut(m, V{.027, 1.247, -1.96}, V{1.11, 1.514, -1.64}, .05, .061, trail)
+	strut(m, V{1.11, 1.514, -1.64}, V{2.388, 1.69, -1.82}, .062, .022, pearl)
+	strut(m, V{.247, 1.332, -2.165}, V{2.388, 1.69, -1.82}, .074, .02, paint)
+	m.panel([]V{{.881, .061, -.496}, {2.34, .123, -.86}, {3.3, .12, -2.44}, {2.238, .071, -1.991}, {.971, -.044, -1.303}}, .15, sea, indigo)
+	strut(m, V{1.125, .094, -1.516}, V{3.3, .12, -2.44}, .093, .037, trail)
+	for j := 0; j < 4; j++ {
+		z := .111 + .267*float64(j)
+		strut(m, V{.671, .794, z}, V{1.309, .358, z - .188}, .036, .021, trail)
+	}
+	fleetGun(m, trail)
 }

@@ -30,6 +30,7 @@ var (
 	hostDefProc = hostUser.NewProc("DefWindowProcW")
 	hostPeek    = hostUser.NewProc("PeekMessageW")
 
+	hostTranslate   = hostUser.NewProc("TranslateMessage")
 	hostDispatch    = hostUser.NewProc("DispatchMessageW")
 	hostGetDC       = hostUser.NewProc("GetDC")
 	hostReleaseDC   = hostUser.NewProc("ReleaseDC")
@@ -256,6 +257,11 @@ func (a *hostWindow) windowProc(hwnd, msg, wp, lp uintptr) uintptr {
 		return 0
 	case 0x0014: // WM_ERASEBKGND，整个客户区均由 blit 覆盖
 		return 1
+	case 0x0102: // WM_CHAR, including IME results as UTF-16.
+		if wp >= 32 && wp != 127 && wp <= 65535 && len(a.input.Chars) < 512 {
+			a.input.Chars = append(a.input.Chars, uint16(wp))
+		}
+		return 0
 	case 0x0100, 0x0104: // WM_KEYDOWN / WM_SYSKEYDOWN
 		first := lp&(1<<30) == 0
 		if wp == 0x7a || (wp == 0x0d && lp&(1<<29) != 0) { // F11 / Alt+Enter
@@ -382,7 +388,9 @@ func (a *hostWindow) run(hwnd uintptr) {
 			if msg.ID == 0x0012 {
 				return
 			} // WM_QUIT
-			// 直接读取物理按键消息，不将快捷键重复翻译成字符。
+			if a.game.scene >= Welcome {
+				hostTranslate.Call(uintptr(unsafe.Pointer(&msg)))
+			}
 			hostDispatch.Call(uintptr(unsafe.Pointer(&msg)))
 		}
 		if a.closed {
@@ -404,6 +412,7 @@ func (a *hostWindow) run(hwnd uintptr) {
 				lag -= step
 				a.game.Update(a.input)
 				a.input.Press = [256]bool{}
+				a.input.Chars = nil
 				a.input.Click = false
 				if a.game.Quit {
 					hostUser.NewProc("DestroyWindow").Call(hwnd)
@@ -449,4 +458,8 @@ func main() {
 		return
 	}
 	a.run(hwnd)
+	a.game.stopJob()
+	a.game.flushProgress()
+	a.game.closeOnline()
+	a.game.disconnect()
 }

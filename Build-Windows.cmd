@@ -16,11 +16,11 @@ set "GOPROXY=off"
 echo [1/2] Testing Orbit Rush...
 go test -mod=vendor -count=1 ./...
 if errorlevel 1 goto :fail
-echo [2/2] Compiling the offline Windows x64 game...
+echo [2/2] Compiling the Windows x64 game...
 if not exist dist mkdir dist
-go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist\OrbitRush-1.1.exe .
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist\OrbitRush-1.2.exe .
 if errorlevel 1 goto :fail
-echo Ready: "%CD%\dist\OrbitRush-1.1.exe"
+echo Ready: "%CD%\dist\OrbitRush-1.2.exe"
 popd
 if /i not "%~1"=="--no-pause" pause
 exit /b 0

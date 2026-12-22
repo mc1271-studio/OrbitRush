@@ -62,7 +62,7 @@ func (g *Game) intro() *image.RGBA {
 
 type Art struct {
 	skies                            [6]*image.RGBA
-	fleet                            [6][6]Mesh
+	fleet                            [fleetCount][paintCount]Mesh
 	drone, stone, ring, health, boss Mesh
 	radius                           float64
 }
@@ -100,7 +100,7 @@ func (a *Art) prepare(p Profile) {
 }
 func (a *Art) prepareFleet(plane, paint int) {
 	if len(a.fleet[plane][paint]) == 0 {
-		a.fleet[plane][paint] = fleetModel(plane, pigments[paint])
+		a.fleet[plane][paint] = dressedModel(plane, paint)
 	}
 }
 
@@ -231,6 +231,13 @@ func (g *Game) hangar() {
 	e.cx = 906 * e.s
 	e.cy = (400 + 7*sin(t*1.7)) * e.s
 	ship := pose(V{0, 6, z + 9.44}, .936+.117*sin(t*.51), .29+.048*sin(t*.883), -.287+.084*cos(t*.83))
+	if g.scene == Hangar {
+		// 绕竖轴缓慢转动，便于检查翼面条纹、机腹与机头。锚点同时沿机身局部坐标转动。
+		spin := float64(g.age) / 60 * .345
+		turn := pose(V{}, .93+spin, 0, -.085)
+		tilt := pose(V{0, 6.61, z + 10.91}, 0, .365+.083*sin(t*.64), -.105)
+		ship = Pose{tilt.pos, tilt.vector(turn.x), tilt.vector(turn.y), tilt.vector(turn.z)}
+	}
 	for _, s := range []float64{-1, 1} {
 		q := ship.world(V{s, 0, -2.55})
 		v := ship.z.mul(-3.75)
@@ -275,6 +282,9 @@ func (g *Game) fly() {
 	}
 	e.speedLines(r.Distance, level)
 	g.renderExtraWorld()
+	if g.netRace != nil {
+		g.renderRivals()
+	}
 	g.drawBoss()
 	for i := range r.Objects {
 		o := &r.Objects[i]

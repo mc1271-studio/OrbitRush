@@ -30,3 +30,13 @@ func convertPixels(dst, src []uint32, stride, height, width int) {
 	runtime.KeepAlive(dst)
 	runtime.KeepAlive(src)
 }
+
+func orbitPanelAddr() uintptr
+
+func panelPixels(pixels []uint32, stride, height, width int, packed uint32, alpha int) {
+	c := uintptr(packed)
+	gain := uintptr(256-alpha) * 0x0000000100010001
+	bias := uintptr(alpha)*((c&255)|((c&0xff00)<<8)|((c&0xff0000)<<16)) | 0xff00000000000000
+	syscall.SyscallN(orbitPanelAddr(), uintptr(unsafe.Pointer(&pixels[0])), uintptr(stride), uintptr(height), uintptr(width), gain, bias)
+	runtime.KeepAlive(pixels)
+}

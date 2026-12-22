@@ -12,6 +12,8 @@ const (
 	Duel
 )
 const routeCount = 6
+const fleetCount = 10
+const paintCount = 18
 
 type Record struct{ Runs, Wins, Best, Medals int }
 type Survival struct{ Runs, Best, Distance, Rings int }
@@ -21,15 +23,20 @@ type Profile struct {
 	Mute, Auto, HD                        bool
 	Level, Difficulty, Paint, Plane, Lang int
 	CreditsG                              int
-	Unlocked, Colors                      [6]bool
-	Rank                                  [6]int
+	Unlocked                              [fleetCount]bool
+	Colors                                [paintCount]bool
+	Rank                                  [fleetCount]int
 	Fragments, Films                      uint8
 	Format                                int
 }
 
-var reqStars = [6]int{0, 1, 2, 3, 5, 8}
-var prices = [6]int{0, 75, 130, 200, 300, 475}
-var pigments = []uint32{0x0865db, 0xff5321, 0x9032eb, 0x00be9d, 0xe81758, 0xffbc23}
+var reqStars = [fleetCount]int{0, 1, 2, 3, 5, 8, 2, 5, 7, 10}
+var prices = [fleetCount]int{0, 75, 130, 200, 300, 475, 125, 280, 425, 580}
+var pigments = [paintCount]uint32{
+	0x0865db, 0xff5321, 0x9032eb, 0x00be9d, 0xe81758, 0xffbc23,
+	0x83d9ff, 0x502593, 0xff95c0, 0xea3011, 0x00baa1, 0xffcc09,
+	0xff635b, 0x114f8f, 0xb429ed, 0xffb98d, 0x242a3e, 0xf0fdff,
+}
 var themes = []uint32{0x41e7ff, 0xff9161, 0xd298ff, 0x87fff1, 0xffce66, 0x77ffba}
 
 func (p Profile) target() int {
@@ -38,7 +45,7 @@ func (p Profile) target() int {
 func (p Profile) count() int      { return []int{12, 16, 21, 18, 21, 24}[p.Level] }
 func (p Profile) radius() float64 { return []float64{4.25, 3.55, 3.15}[p.Difficulty] }
 func (p Profile) maxHP() int {
-	return []int{8, 5, 3}[p.Difficulty] + [6]int{0, 0, 2, 0, 0, 1}[p.Plane] + p.Rank[p.Plane]/2
+	return []int{8, 5, 3}[p.Difficulty] + [fleetCount]int{0, 0, 2, 0, 0, 1, 0, 3, 0, 1}[p.Plane] + p.Rank[p.Plane]/2
 }
 func (p Profile) speed() float64 {
 	return []float64{26, 32, 37, 34, 37, 39}[p.Level] * []float64{.82, 1, 1.17}[p.Difficulty]
@@ -55,11 +62,15 @@ func (p Profile) stars() int {
 }
 func (p Profile) has(i int) bool      { return i == 0 || p.Unlocked[i] }
 func (p Profile) hasPaint(i int) bool { return i < 3 || p.Colors[i] }
-func (p Profile) cadence() int        { return [6]int{10, 10, 12, 7, 10, 8}[p.Plane] - p.Rank[p.Plane]/3 }
-func (p Profile) shieldTicks() int {
-	return [6]int{240, 240, 240, 240, 350, 300}[p.Plane] + p.Rank[p.Plane]*15
+func (p Profile) cadence() int {
+	return [fleetCount]int{10, 10, 12, 7, 10, 8, 11, 13, 6, 9}[p.Plane] - p.Rank[p.Plane]/3
 }
-func (p Profile) handling() float64     { return [6]float64{1, 1.27, .9, 1, 1.14, 1.17}[p.Plane] }
+func (p Profile) shieldTicks() int {
+	return [fleetCount]int{240, 240, 240, 240, 350, 300, 230, 275, 228, 360}[p.Plane] + p.Rank[p.Plane]*15
+}
+func (p Profile) handling() float64 {
+	return [fleetCount]float64{1, 1.27, .9, 1, 1.14, 1.17, 1.36, .88, 1.07, 1.1}[p.Plane]
+}
 func (p Profile) upgradeCost(i int) int { return reqStars[i] + [4]int{2, 5, 9, 0}[p.Rank[i]] }
 func (p Profile) route(i int) string    { return p.t(fmt.Sprintf("map%d", i)) }
 func (p Profile) plane(i int) string    { return p.t(fmt.Sprintf("jet%d", i)) }
@@ -75,10 +86,10 @@ func decodeProfile(data []byte, p *Profile) bool {
 	if x.Lang < 0 || x.Lang >= len(languages) {
 		x.Lang = 0
 	}
-	if x.Plane < 0 || x.Plane >= 6 || !x.has(x.Plane) {
+	if x.Plane < 0 || x.Plane >= fleetCount || !x.has(x.Plane) {
 		x.Plane = 0
 	}
-	if x.Paint < 0 || x.Paint >= 6 || !x.hasPaint(x.Paint) {
+	if x.Paint < 0 || x.Paint >= paintCount || !x.hasPaint(x.Paint) {
 		x.Paint = 0
 	}
 	for i := range x.Rank {

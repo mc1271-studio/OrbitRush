@@ -76,3 +76,49 @@ func BenchmarkPixels(b *testing.B) {
 		})
 	}
 }
+
+func TestPanelPixels(t *testing.T) {
+	for _, size := range [][3]int{{1, 1, 0}, {3, 8, 3}, {9, 134, 11}, {200, 84, 1}, {1280, 720, 0}, {1920, 1080, 0}} {
+		w, h := size[0], size[1]
+		stride := w + size[2]
+		source := make([]uint32, stride*h+3)
+		for i := range source {
+			source[i] = uint32(i) * 0x9e3779b9
+		}
+		for _, alpha := range []int{0, 1, 7, 121, 182, 255, 256} {
+			c := uint32(alpha) * 0x18de6f
+			got, want := slices.Clone(source), slices.Clone(source)
+			blendPanel(got[1:], stride, h, w, c, alpha)
+			panelRowsGo(want[1:], stride, h, w, pack(c), alpha)
+			if !slices.Equal(got, want) {
+				t.Fatalf("panel width %d height %d stride %d alpha %d", w, h, stride, alpha)
+			}
+		}
+	}
+}
+
+func TestPanelAntialias(t *testing.T) {
+	for _, s := range []float64{1, 1.5} {
+		w, h := int(470*s), int(320*s)
+		e := Engine{s: s, w: w, h: h}
+		u := UI{Engine: &e}
+		e.px = make([]uint32, w*h)
+		for i := range e.px {
+			e.px[i] = uint32(i)*0x6d2b79f5 | 0xff000000
+		}
+		for _, b := range [][5]int{{-30, 18, 580, 92, 13}, {0, 0, 470, 320, 0}, {40, 25, 320, 180, 9}, {27, 11, 260, 99, 6}, {18, -73, 280, 300, 40}, {320, 60, 500, 300, 9}} {
+			x, y, width, height, cut := b[0], b[1], b[2], b[3], b[4]
+			before := slices.Clone(e.px)
+			u.tile(x, y, width, height, cut, 0x89ba4a, 173)
+			got := e.px
+			e.px = before
+			top, bot := int(float64(y)*s+.5), int(float64(y+height)*s+.5)
+			for j := max(0, top); j < min(h, bot); j++ {
+				u.span(j, float64(x)*s+max(0, float64(cut)*s-float64(j-top)), float64(x+width)*s-max(0, float64(cut)*s-float64(bot-1-j)), 0x89ba4a, 173)
+			}
+			if !slices.Equal(got, e.px) {
+				t.Fatalf("panel clipping, %v @%f", b, s)
+			}
+		}
+	}
+}

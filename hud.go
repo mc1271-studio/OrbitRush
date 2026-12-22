@@ -29,7 +29,11 @@ func (g *Game) hud() {
 			goal = g.t("hudEndGoal")
 		}
 		if g.mode == Duel {
-			title = g.t("hudDuel") + "   /   " + title
+			key := "hudDuel"
+			if g.netRace != nil {
+				key = "public"
+			}
+			title = g.t(key) + "   /   " + title
 		}
 		u.fit(640, 226, 30, 590, white, title+"  ·  "+g.difficulty(), 0)
 		u.fit(640, 274, 19, 588, cyan, goal, 0)
@@ -76,7 +80,7 @@ func (g *Game) hudScoreboard() {
 	if r.Found {
 		u.hudDiamond(248, 48, 7, amber)
 	}
-	if g.mode == Duel {
+	if g.mode == Duel && g.netRace == nil {
 		u.tile(32, 111, 246, 54, 8, ink, 225)
 		u.fit(52, 127, 13, 206, 0xff92c7, g.t("hudDuel"), -1)
 		status := g.t("hudWaiting")

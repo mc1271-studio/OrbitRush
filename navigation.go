@@ -36,6 +36,15 @@ func (g *Game) menuInput(in Input) {
 		g.start()
 		return
 	}
+	if g.scene == Hangar && in.Click {
+		for j := 0; j < paintCount; j++ {
+			if paintSwatch(j).hit(in.X, in.Y) {
+				g.selected, g.tint, g.noticeTime = 4, j, 0
+				soundEffect("click")
+				return
+			}
+		}
+	}
 	buttons := g.buttons()
 	n := len(buttons)
 	if n == 0 {
@@ -74,9 +83,9 @@ func (g *Game) menuInput(in Input) {
 			g.selected = v % 3
 		case g.scene == Hangar:
 			if g.selected == 4 || g.selected == 5 {
-				g.tint = (g.tint + d + 6) % 6
+				g.tint = (g.tint + d + paintCount) % paintCount
 			} else {
-				g.peek = (g.peek + d + 6) % 6
+				g.peek = (g.peek + d + fleetCount) % fleetCount
 			}
 			g.noticeTime = 0
 		case g.scene == Settings && g.selected < 6 || g.scene == Stats && g.selected == 0 || g.scene == Choose && g.selected == 3 || g.scene == Network && g.room == 0 && g.selected < 2:
@@ -120,7 +129,16 @@ func (g *Game) act(i, d int) {
 		case 8:
 			g.Quit = true
 		case 9:
-			g.language(d)
+			g.openLanguages()
+		case 10:
+			g.openHub()
+		case 11:
+			if g.logged() {
+				g.enterDesk(WorldPage)
+			} else {
+				g.enterDesk(Welcome)
+				g.notify("needLogin")
+			}
 		}
 	case Choose:
 		if i < 3 {
@@ -142,13 +160,13 @@ func (g *Game) act(i, d int) {
 	case Hangar:
 		switch i {
 		case 0:
-			g.peek = (g.peek + 5) % 6
+			g.peek = (g.peek + fleetCount - 1) % fleetCount
 		case 1:
-			g.peek = (g.peek + 1) % 6
+			g.peek = (g.peek + 1) % fleetCount
 		case 2, 3:
 			g.shop(i - 2)
 		case 4:
-			g.tint = (g.tint + d + 6) % 6
+			g.tint = (g.tint + d + paintCount) % paintCount
 		case 5:
 			g.shop(2)
 		case 6:
@@ -189,8 +207,8 @@ func (g *Game) act(i, d int) {
 			g.Mute = !g.Mute
 			g.audio()
 		case 5:
-			for k := 0; k < 6; k++ {
-				g.Paint = (g.Paint + d + 6) % 6
+			for k := 0; k < paintCount; k++ {
+				g.Paint = (g.Paint + d + paintCount) % paintCount
 				if g.hasPaint(g.Paint) {
 					break
 				}
@@ -219,6 +237,17 @@ func (g *Game) act(i, d int) {
 		}
 	case Result:
 		if g.mode == Duel {
+			if g.netRace != nil {
+				g.closeOnline()
+				if i == 0 {
+					g.enterDesk(WorldPage)
+				} else if i == 2 {
+					g.enterDesk(PlayersPage)
+				} else {
+					g.enter(Home)
+				}
+				return
+			}
 			if i == 0 {
 				g.openLobby()
 			} else {
@@ -240,6 +269,9 @@ func (g *Game) act(i, d int) {
 	}
 }
 func (g *Game) buttons() []Button {
+	if g.scene >= Welcome {
+		return g.deskButtons()
+	}
 	t := g.t
 	switch g.scene {
 	case Home:
@@ -250,7 +282,7 @@ func (g *Game) buttons() []Button {
 		for i, k := range []string{"log", "guide", "settings", "credits"} {
 			b = append(b, Button{78 + 178*(i%2), 530 + 45*(i/2), 171, 37, t(k)})
 		}
-		return append(b, Button{78, 624, 169, 32, t("quit")}, Button{1027, 38, 193, 41, languages[g.Lang]})
+		return append(b, Button{78, 624, 169, 32, t("quit")}, Button{1027, 38, 193, 41, languages[g.Lang]}, Button{486, 38, 270, 41, g.desk.user.Name}, Button{878, 581, 340, 55, t("public")})
 	case Choose:
 		var b []Button
 		for i := 0; i < 3; i++ {
@@ -322,6 +354,9 @@ func (g *Game) buttons() []Button {
 		return b
 	case Result:
 		if g.mode == Duel {
+			if g.netRace != nil {
+				return []Button{{320, 509, 203, 52, t("lobby")}, {538, 509, 204, 52, t("menu")}, {757, 509, 202, 52, t("report")}}
+			}
 			return []Button{{360, 506, 264, 54, t("lobby")}, {657, 506, 264, 54, t("menu")}}
 		}
 		next := t("retry")

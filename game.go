@@ -28,11 +28,15 @@ const (
 )
 
 type Input struct {
+	Chars       []uint16
 	Down, Press [256]bool
 	X, Y        int
 	Held, Click bool
 }
 type Game struct {
+	desk                         cloudDesk
+	netRace                      *openRace
+	firstVisit                   bool
 	mode, peek, tint, page, film int
 	notice                       string
 	noticeTime                   int
@@ -62,11 +66,17 @@ func newGame() *Game {
 			decodeProfile(b, &g.Profile)
 		}
 	}
+	g.setupDesk()
+	g.firstVisit = true
 	g.frames = splitIntro()
 	g.scene = Intro
 	return g
 }
 func (g *Game) save() {
+	if g.logged() {
+		g.queueCloud()
+		return
+	}
 	if g.path == "" {
 		return
 	}
@@ -107,6 +117,7 @@ func (g *Game) enter(next int) {
 		g.peek = g.Plane
 		g.tint = g.Paint
 	case Home:
+		g.closeOnline()
 		g.disconnect()
 		g.mode = Campaign
 	case Ending:
@@ -133,6 +144,10 @@ func (g *Game) Blur() {
 }
 func (g *Game) Update(in Input) {
 	g.clock++
+	g.pollCloud()
+	if g.netRace != nil {
+		g.pollOnline()
+	}
 	g.noticeTime = max(0, g.noticeTime-1)
 	g.age++
 	if g.suspended {
@@ -150,7 +165,12 @@ func (g *Game) Update(in Input) {
 		g.mx, g.my = in.X, in.Y
 		if g.age >= len(g.frames)*2 || in.Click || in.Press[13] || in.Press[27] || in.Press[32] {
 			g.introFrame = nil
-			g.enter(Home)
+			if g.firstVisit {
+				g.firstVisit = false
+				g.enterDesk(Welcome)
+			} else {
+				g.enter(Home)
+			}
 		}
 		return
 	}
@@ -165,6 +185,10 @@ func (g *Game) Update(in Input) {
 				g.enter(Result)
 			}
 		}
+		return
+	}
+	if g.scene >= Welcome {
+		g.deskInput(in)
 		return
 	}
 	if g.scene == Network && g.lobbyInput(in) {
