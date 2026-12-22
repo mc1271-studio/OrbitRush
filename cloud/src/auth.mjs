@@ -1,15 +1,17 @@
-import {digest,expect,hasMail,json,limit,logIn,mail,nonce,now,proof,sha256,stmt} from './shared.mjs';
+import {allowedMail,digest,expect,hasMail,json,limit,logIn,mail,mailBudget,nonce,now,proof,sha256,stmt} from './shared.mjs';
 
 export async function emailAuth(env,ip,path,data) {
   expect(hasMail(env) && env.OTP_SECRET?.length>=32,503,'email_unavailable');
   expect(typeof data.email==='string');
   const email=data.email.trim().toLowerCase();
   expect(email.length<=254 && /^[a-z0-9._%+\-]{1,64}@[a-z0-9.\-]+\.[a-z]{2,63}$/.test(email));
+  expect(allowedMail(env,email),403,'email_unavailable');
   const principal=await digest('email:'+email);
   if(path==='/v1/email/start') {
     await limit(env,'mail-ip:'+ip,10,600);
     await limit(env,'mail:'+principal,1,60);
     await limit(env,'quota:'+principal,12,86400);
+    await mailBudget(env,'otp');
     const value=new Uint32Array(1);
     do {crypto.getRandomValues(value)} while(value[0]>=4294000000);
     const code=String(value[0]%1000000).padStart(6,'0');
@@ -17,12 +19,12 @@ export async function emailAuth(env,ip,path,data) {
     await stmt(env,'INSERT OR REPLACE INTO otp(principal,proof,expires,attempts) VALUES(?,?,?,0)',principal,marker,now()+600).run();
     try {
       await mail(env,email,'Orbit Rush / 星环疾航 · Sign in',
-        'Orbit Rush • MC1271 STUDIO\n\n'+code+'\n\n登录或注册验证码，10 分钟内有效。请勿与他人分享。若非本人操作，请忽略。\nThis one-time code expires in 10 minutes. Never share it. Ignore this email if you did not request it.');
+        'Orbit Rush • MC1271 STUDIO\n\n'+code+'\n\n登录或注册验证码，10 分钟内有效。请勿与他人分享。若非本人操作，请忽略。\nThis one-time code expires in 10 minutes. Never share it. Ignore this email if you did not request it.',{template:'otp',to:email,code,ttlSeconds:600});
     } catch(e) {
       await stmt(env,'DELETE FROM otp WHERE principal=? AND proof=?',principal,marker).run();
       throw e;
     }
-    return json({ok:true});
+    return json({ok:true,status:'queued'});
   }
   await limit(env,'verify:'+ip,40,600);
   expect(typeof data.code==='string' && /^\d{6}$/.test(data.code));
@@ -63,6 +65,14 @@ const cookieName='__Host-orbit';
 const cookie=value=>cookieName+'='+value+'; Secure; HttpOnly; Path=/; SameSite=Lax; Max-Age='+(value?'600':'0');
 const headers={'Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
  'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
+const formOrigin = Object.freeze({
+  google: 'https://accounts.google.com',
+  microsoft: 'https://login.microsoftonline.com https://login.live.com'
+});
+function authFormHeaders(provider) {
+  expect(Object.hasOwn(formOrigin,provider),400,'invalid');
+  return {'Content-Security-Policy':headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' "+formOrigin[provider])};
+}
 function page(inner,extra={}) {
   return new Response('<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Orbit Rush · MC1271 STUDIO</title><style>body{background:radial-gradient(ellipse at top left,#20356c,#050d1f 75%);color:#eff8ff;min-height:95vh;display:grid;place-items:center;font:17px/1.7 system-ui,sans-serif}main{width:min(85vw,460px);padding:28px;border:1px solid #37537a;border-radius:20px;background:#091633}small{color:#52e6ff;letter-spacing:3px}button{background:#59e6ff;color:#071a2a;border:0;border-radius:9px;padding:15px 24px;font-weight:bold;font-size:16px;cursor:pointer}</style><main><small>MC1271 STUDIO &nbsp; / &nbsp; ORBIT RUSH</small>'+inner+'</main></html>',{headers:{...headers,'Content-Type':'text/html; charset=utf-8',...extra}});
 }
@@ -94,7 +104,7 @@ export async function oauth(env,ip,request,url,data) {
     const key=await digest(ticket);
     const row=await stmt(env,'SELECT provider FROM devices WHERE ticket=? AND expires>?',key,now()).first();
     expect(row,401,'expired');
-    return page('<h1>在游戏中登录</h1><p>仅当你刚刚在本机打开星环疾航并选择了登录，才继续操作。不要使用别人发送的登录链接。</p><p>Continue only if you started sign-in in Orbit Rush on this computer. Never follow a link sent by someone else.</p><form action="/v1/oauth/continue" method="get"><input type="hidden" name="ticket" value="'+ticket+'"><button>Continue with '+(row.provider==='google'?'Google':'Microsoft')+' →</button></form>');
+    return page('<h1>在游戏中登录</h1><p>仅当你刚刚在本机打开星环疾航并选择了登录，才继续操作。不要使用别人发送的登录链接。</p><p>Continue only if you started sign-in in Orbit Rush on this computer. Never follow a link sent by someone else.</p><form action="/v1/oauth/continue" method="get"><input type="hidden" name="ticket" value="'+ticket+'"><button>Continue with '+(row.provider==='google'?'Google':'Microsoft')+' →</button></form>',authFormHeaders(row.provider));
   }
   if(path==='/v1/oauth/continue') {
     expect(request.headers.get('Sec-Fetch-Site')==='same-origin',403,'use_browser');

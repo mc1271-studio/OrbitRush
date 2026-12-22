@@ -93,7 +93,7 @@ func TestWorkerOrbitPass(t *testing.T) {
 	settle(a)
 	key := a.desk.recovery
 	if !a.logged() || !orbitKeyRE.MatchString(key) || key == a.desk.token || a.desk.revision != 1 {
-		t.Fatal("account creation or first guest upload failed")
+		t.Fatal("account creation or initial save failed")
 	}
 	a.openPass()
 	if a.desk.showUntil != 0 {
@@ -124,7 +124,7 @@ func TestWorkerOrbitPass(t *testing.T) {
 	settle(b)
 	if !b.logged() || b.desk.token == a.desk.token || b.desk.recovery != key || b.desk.importKey != "" ||
 		b.desk.user != a.desk.user || b.desk.user.Name != "Test Pilot" || b.desk.user.Avatar != 11 ||
-		b.CreditsG != 347 || b.desk.guestProfile.CreditsG != 3 || b.desk.revision != a.desk.revision {
+		b.CreditsG != 0 || b.desk.guestProfile.CreditsG != 3 || b.desk.revision != a.desk.revision {
 		t.Fatal("fresh client did not recover the original profile and progress independently")
 	}
 	for _, g := range []*Game{a, b} {

@@ -87,13 +87,93 @@ export async function orbitAuth(env,ip,path,data) {
   const row=await stmt(env,'SELECT id,name,avatar,banned FROM pilots WHERE principal=?',principal).first();
   return issueSession(env,row);
 }
-export const hasMail = env => !!(env.RESEND_API_KEY && env.MAIL_FROM);
-export async function mail(env,to,subject,message) {
-  expect(hasMail(env) && to,503,'email_unavailable');
-  const response = await fetch('https://api.resend.com/emails',{
-    method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
-    headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({from:env.MAIL_FROM,to:[to],subject,text:message})
-  });
-  expect(response.ok,502,'delivery_failed');
+const mailProvider = env => env.MAIL_PROVIDER || 'resend';
+const validEmail = value => typeof value==='string' && value===value.trim() && value.length<=254 && /^[a-z0-9._%+\-]{1,64}@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}$/i.test(value) && !value.includes('..');
+export const nativeFrom='verify@notify.mc1271.dpdns.org';
+function pilotList(env) {
+  const raw=env.MAIL_PILOT_ALLOWLIST;
+  if(typeof raw!=='string'||raw.length>5200)return [];
+  const list=raw.split(',').map(v=>v.trim().toLowerCase()).filter(Boolean);
+  return list.length<=20&&list.every(validEmail)?[...new Set(list)]:[];
+}
+function scopeOK(env) {
+  const mode=env.MAIL_MODE||'pilot';
+  return mode==='pilot'?pilotList(env).length>0:mode==='public'&&env.MAIL_PUBLIC_ENABLED==='yes';
+}
+export const hasMail = env => {
+  switch(mailProvider(env)) {
+    case 'mc1271': return typeof env.MC1271_MAIL_KEY==='string' && env.MC1271_MAIL_KEY.length>=32;
+    case 'resend': return Boolean(env.RESEND_API_KEY&&env.MAIL_FROM);
+    case 'cloudflare': return typeof env.EMAIL?.send==='function' && scopeOK(env);
+    case 'brevo': return typeof env.BREVO_API_KEY==='string'&&env.BREVO_API_KEY.length>=16&&validEmail(env.MAIL_FROM)&&scopeOK(env);
+    default: return false;
+  }
+};
+export function allowedMail(env,to) {
+  if(!hasMail(env)||!validEmail(to))return false;
+  if(!['cloudflare','brevo'].includes(mailProvider(env)))return true;
+  return env.MAIL_MODE==='public'?env.MAIL_PUBLIC_ENABLED==='yes':pilotList(env).includes(to.toLowerCase());
+}
+export const feedbackAvailable=env=>allowedMail(env,env.FEEDBACK_TO);
+export async function mailBudget(env,template) {
+  await limit(env,'mail-global-minute',20,60);
+  await limit(env,'mail-global-day',100,86400);
+  if(template==='feedback') await limit(env,'mail-global-feedback-day',20,86400);
+}
+function renderMail(env,to,template) {
+  expect(template && ['otp','feedback'].includes(template.template),500,'mail_template');
+  if(template.template==='otp') {
+    expect(Object.keys(template).sort().join(',')==='code,template,to,ttlSeconds' && template.to===to && validEmail(to) &&
+      typeof template.code==='string'&&template.code.length===6&&/^\d{6}$/.test(template.code)&&template.ttlSeconds===600,500,'mail_template');
+    return {subject:'Orbit Rush / 星环疾航 · Sign in',
+      text:'Orbit Rush • MC1271 STUDIO\n\n'+template.code+'\n\n登录或注册验证码，10 分钟内有效。请勿与他人分享。若非本人操作，请忽略。\nThis one-time code expires in 10 minutes. Never share it. Ignore this email if you did not request it.'};
+  }
+  expect(Object.keys(template).sort().join(',')==='template,text' && validEmail(env.FEEDBACK_TO) && to===env.FEEDBACK_TO &&
+    typeof template.text==='string' && template.text.trim() && [...template.text].length<=2200 && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u.test(template.text),500,'mail_template');
+  return {subject:'[Orbit Rush 1.2] Player feedback',text:template.text};
+}
+export async function mail(env,to,subject,message,template) {
+  expect(hasMail(env),503,'email_unavailable');
+  const rendered=renderMail(env,to,template);
+  expect(allowedMail(env,to),403,'email_unavailable');
+  const provider=mailProvider(env);
+  try {
+    if(provider==='cloudflare'){
+      const response=await env.EMAIL.send({from:nativeFrom,to,subject:rendered.subject,text:rendered.text});
+      expect(typeof response?.messageId==='string' && response.messageId.length>0,502,'delivery_failed');
+      return {status:'queued'};
+    }
+    if(provider==='mc1271'){
+      const payload={...template,requestId:crypto.randomUUID()};
+      const response=await fetch('https://mail-api.mc1271.dpdns.org/v1/send',{
+        method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
+        headers:{Authorization:'Bearer '+env.MC1271_MAIL_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      });
+      expect(response.status===202,502,'delivery_failed');
+      const accepted=await response.json();
+      expect(accepted?.ok===true && typeof accepted.id==='string' && accepted.id.length>0,502,'delivery_failed');
+      return {status:'queued'};
+    }
+    if(provider==='brevo'){
+      const response=await fetch('https://api.brevo.com/v3/smtp/email',{
+        method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
+        headers:{'api-key':env.BREVO_API_KEY,'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({sender:{name:'MC1271 Studio',email:env.MAIL_FROM},to:[{email:to}],subject:rendered.subject,textContent:rendered.text})
+      });
+      expect(response.status===201,502,'delivery_failed');
+      const accepted=await response.json();
+      expect(typeof accepted?.messageId==='string'&&accepted.messageId.length>0,502,'delivery_failed');
+      return {status:'queued'};
+    }
+    const response=await fetch('https://api.resend.com/emails',{
+      method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
+      headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({from:env.MAIL_FROM,to:[to],subject:rendered.subject,text:rendered.text})
+    });
+    expect(response.ok,502,'delivery_failed');
+    const accepted=await response.json();
+    expect(typeof accepted?.id==='string'&&accepted.id.length>0,502,'delivery_failed');
+    return {status:'queued'};
+  } catch { throw new HttpError(502,'delivery_failed'); }
 }

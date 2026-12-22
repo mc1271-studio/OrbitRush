@@ -202,7 +202,7 @@ func (g *Game) stopJob() {
 }
 func (g *Game) request(kind, method, path string, body any) {
 	d := &g.desk
-	if d.job != nil {
+	if d.job != nil || g.logged() && (kind == "oauth" || kind == "login" || kind == "sendCode" || strings.HasPrefix(kind, "orbit-")) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
@@ -268,6 +268,10 @@ func decodeCloud(b json.RawMessage) (Profile, bool) {
 }
 func (g *Game) attachUser(x CloudReply) {
 	d := &g.desk
+	if g.logged() || x.Token == "" || !validID.MatchString(x.ID) || !validName(x.Name) || x.Avatar < 0 || x.Avatar >= 12 {
+		g.notify("invalid")
+		return
+	}
 	var local pilotFile
 	path := ""
 	if g.path != "" {
@@ -304,8 +308,12 @@ func (g *Game) attachUser(x CloudReply) {
 		}
 	case ok:
 		g.Profile = remote
+	case has:
+		g.Profile = local.Profile
+		d.dirty = true
 	default:
-		d.dirty = true // First sign-in copies the guest's progress, without deleting it.
+		g.Profile = Profile{Difficulty: 1, Format: 2, Lang: d.guestProfile.Lang}
+		d.dirty = true
 	}
 	if d.conflict {
 		g.enterDesk(ConflictPage)
@@ -325,11 +333,38 @@ func (g *Game) signOut() {
 	}
 	g.stopJob()
 	g.closeOnline()
+	if d.dirty || d.conflict {
+		g.cachePilot()
+	}
 	token := d.token
 	go func() { _, _ = cloudRequest(context.Background(), "POST", "logout", token, struct{}{}) }()
 	g.Profile = d.guestProfile
 	*d = cloudDesk{user: d.guestInfo, guestPath: d.guestPath}
 	g.enterDesk(Welcome)
+}
+func (g *Game) switchAccount() {
+	if !g.logged() {
+		g.enterDesk(Welcome)
+		return
+	}
+	g.flushProgress()
+	if g.logged() && (g.desk.dirty || g.desk.conflict) {
+		g.cachePilot()
+		if g.saveError || g.desk.cachePath == "" {
+			g.notify("switchSaveError")
+			return
+		}
+	}
+	if g.logged() {
+		g.signOut()
+	}
+	g.notify("switchChoose")
+}
+func (g *Game) cancelDeskRequest() {
+	g.stopJob()
+	g.desk.importKey = ""
+	g.desk.code = ""
+	g.notify("cancel")
 }
 func (g *Game) pollCloud() {
 	d := &g.desk
@@ -351,6 +386,10 @@ func (g *Game) pollCloud() {
 			return
 		}
 		if ev.fail != "" {
+			if ev.fail == "expired" {
+				d.code = ""
+				d.importKey = ""
+			}
 			if g.logged() && (ev.fail == "expired" || ev.fail == "banned") {
 				g.signOut()
 			}

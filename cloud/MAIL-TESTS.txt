@@ -1,0 +1,7 @@
+PASS node test/mail-adapter.mjs
+  Native Cloudflare/Brevo pilot restriction, explicit public opt-in, fixed recipient/from/template, provider error/missing ID, API auth
+  MC1271 OTP template, feedback fixed recipient, unique request ID, transport authentication, fail-closed, 429/timeout, Resend compatibility
+PASS node test/mail-flow-miniflare.mjs
+  Four providers (cloudflare, brevo, mc1271, resend), actual local Miniflare HTTP Worker with SQLite-backed D1 fixture via blocked-by-default outbound mock. All passed acceptance, recipient scope where required, failed-send rollback, concurrent single-use OTP, 5-attempt lockout, expiry, global cap, authenticated feedback, OAuth provider-specific CSP/cross-site denial/ticket single-use and provider redirect origin.
+BLOCKED node test/integration.mjs --native-mail / --mc1271-mail
+  Native local workerd D1 schema initialization returned internal error before app requests. Reproduced in independent minimal Miniflare probe via CREATE TABLE t (k TEXT), both random DB IDs and explicit project persistence directory. No genuine D1, full race/DO, real email service, DNS, or production deploy verified.

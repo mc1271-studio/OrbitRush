@@ -23,6 +23,7 @@ const (
 	OrbitPage
 	ImportPage
 	ServicePage
+	SwitchPage
 )
 
 var regions = []string{"auto", "apac", "weur", "enam"}
@@ -76,7 +77,7 @@ func (g *Game) deskInput(in Input) {
 	}
 	if d.job != nil {
 		if in.Press[27] || in.Click && in.X >= 493 && in.X <= 787 && in.Y >= 492 && in.Y <= 548 {
-			g.stopJob()
+			g.cancelDeskRequest()
 		}
 		return
 	}
@@ -106,7 +107,7 @@ func (g *Game) deskInput(in Input) {
 			g.enterDesk(d.backScene)
 		case ConflictPage:
 			g.enterDesk(PilotHub)
-		case PlayersPage:
+		case PlayersPage, SwitchPage:
 			g.enterDesk(PilotHub)
 		default:
 			g.enter(Home)
@@ -308,7 +309,15 @@ func (g *Game) deskAction(i, dir int) {
 		case 6:
 			g.enter(Home)
 		case 7:
+			g.enterDesk(SwitchPage)
+		case 8:
 			g.openPass()
+		}
+	case SwitchPage:
+		if i == 0 {
+			g.switchAccount()
+		} else {
+			g.enterDesk(PilotHub)
 		}
 	case OrbitPage:
 		g.passAction(i)
@@ -411,8 +420,12 @@ func (g *Game) deskButtons() []Button {
 		half(416, t("feedback"), t("report"))
 		half(482, t("logout"), t("menu"))
 		if d.recovery != "" {
-			row(542, t("orbitKey"))
+			half(542, t("switchAccount"), t("orbitKey"))
+		} else {
+			row(542, t("switchAccount"))
 		}
+	case SwitchPage:
+		half(455, t("switchAccount"), t("cancel"))
 	case WorldPage:
 		row(225, t("route")+"|"+g.route(g.Level))
 		row(287, t("diff")+"|"+g.difficulty())
@@ -467,7 +480,7 @@ func (g *Game) drawDesk() {
 		u.fit(1195, 645, 17, 504, white, "L   /   "+t("language")+"       F11   /   "+t("full"), 1)
 	} else {
 		u.darken()
-		key := map[int]string{PilotHub: "account", EmailPage: "signup", ProfilePage: "pilot", WorldPage: "public", SearchPage: "pendingRace", LetterPage: "feedback", ConflictPage: "conflict", PlayersPage: "players", LanguagePage: "language", ServicePage: "accountMethod"}[g.scene]
+		key := map[int]string{PilotHub: "account", EmailPage: "signup", ProfilePage: "pilot", WorldPage: "public", SearchPage: "pendingRace", LetterPage: "feedback", ConflictPage: "conflict", PlayersPage: "players", LanguagePage: "language", ServicePage: "accountMethod", SwitchPage: "switchAccount"}[g.scene]
 		if g.scene == LetterPage && d.target.ID != "" {
 			key = "report"
 		}
@@ -500,6 +513,10 @@ func (g *Game) drawDesk() {
 			u.fit(486, 196, 26, 402, white, d.user.Name, -1)
 			u.fit(486, 239, 17, 404, cyan, g.status(), -1)
 			u.fit(640, 612, 16, 580, amber, t("publicHint"), 0)
+		case SwitchPage:
+			u.fit(640, 202, 23, 580, white, d.user.Name, 0)
+			u.fit(640, 275, 18, 580, cyan, t("switchHint"), 0)
+			u.fit(640, 315, 17, 580, amber, t("switchSeparate"), 0)
 		case WorldPage:
 			u.fit(640, 179, 18, 590, cyan, "02 - 08     /     "+t("publicHint"), 0)
 			u.fit(640, 536, 16, 588, muted, t("lanRule"), 0)

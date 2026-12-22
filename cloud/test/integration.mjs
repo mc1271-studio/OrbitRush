@@ -5,22 +5,58 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,createHash} from 'node:crypto';
 import {once} from 'node:events';
 const fixture=process.argv.includes('--fixture');
+const useMcMail=process.argv.includes('--mc1271-mail'), useNative=process.argv.includes('--native-mail'), useBrevo=process.argv.includes('--brevo-mail'), mcKey= randomBytes(32).toString('hex');
 const secret=()=>randomBytes(32).toString('hex'), admin=secret();
 const origin='https://mock.orbit.test', inbox=new Map(),messages=[];
 let outboundCalls=0;
+const pilotList=['one','two','pilot0','pilot1','pilot2','pilot3','pilot4','pilot5','pilot6','inbox','failed','lockout','expired'].map(n=>n+'@example.test').join(',');
 const mf=new Miniflare(convertV4MiniflareOptions({
-  host:'127.0.0.1',port:fixture?18771:0,modules:['worker','shared','auth','race'].map(name=>({type:'ESModule',path:'src/'+name+'.mjs'})),
-  compatibilityDate:'2026-06-01',d1Databases:{DB:'orbit-test'},
+  host:'127.0.0.1',port:fixture?18771:0,modules:[...(useNative?['test/native-mail-worker.mjs']:[]),...['worker','shared','auth','race'].map(name=>'src/'+name+'.mjs')].map(path=>({type:'ESModule',path})),
+  compatibilityDate:'2026-06-01',d1Databases:{DB:'orbit-test-'+secret().slice(0,12)},
   durableObjects:{ROOMS:{className:'RaceRoom',useSQLite:true},POOLS:{className:'MatchPool',useSQLite:true}},
   bindings:{
     PUBLIC_ORIGIN:origin,ADMIN_KEY:admin,OTP_SECRET:secret(),
     GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:secret(),MICROSOFT_CLIENT_ID:'mock',MICROSOFT_CLIENT_SECRET:secret(),
-    RESEND_API_KEY:secret(),MAIL_FROM:'help@example.test',FEEDBACK_TO:'inbox@example.test'
+    ...(useMcMail?{MAIL_PROVIDER:'mc1271',MC1271_MAIL_KEY:mcKey}:useNative?{MAIL_PROVIDER:'cloudflare',MAIL_PILOT_ALLOWLIST:pilotList}:useBrevo?{MAIL_PROVIDER:'brevo',MAIL_PILOT_ALLOWLIST:pilotList,MAIL_FROM:'help@example.test',BREVO_API_KEY:mcKey}:{RESEND_API_KEY:secret(),MAIL_FROM:'help@example.test'}),FEEDBACK_TO:'inbox@example.test'
   },
   async outboundService(req){
     outboundCalls++;
     const url=new URL(req.url);
+    if(url.hostname==='mail-api.mc1271.dpdns.org'){
+      assert.equal(useMcMail,true);
+      assert.equal(url.pathname,'/v1/send');
+      assert.equal(req.headers.get('Authorization'),'Bearer '+mcKey);
+      const body=await req.json();
+      assert.match(body.requestId,/^[0-9a-f-]{36}$/);
+      if(body.template==='otp'){
+        assert.equal(body.ttlSeconds,600);
+        assert.match(body.code,/^\d{6}$/);
+        assert.deepEqual(Object.keys(body).sort(),['code','requestId','template','to','ttlSeconds']);
+        inbox.set(body.to,body.code);
+        messages.push({to:[body.to],text:body.code});
+        if(fixture)console.log('TEST OTP',body.to,body.code);
+      }else{
+        assert.equal(body.template,'feedback');
+        assert.deepEqual(Object.keys(body).sort(),['requestId','template','text']);
+        messages.push({to:['inbox@example.test'],text:body.text});
+      }
+      return MFResponse.json({ok:true,id:crypto.randomUUID(),status:'queued'},{status:202});
+    }
+    if(url.hostname==='native-mail-fixture.test'||url.hostname==='api.brevo.com'){
+      assert.ok(useNative||useBrevo);
+      const raw=await req.json();
+      if(useNative)assert.equal(raw.from,'verify@notify.mc1271.dpdns.org');
+      if(useBrevo){assert.equal(url.pathname,'/v3/smtp/email');assert.equal(req.headers.get('api-key'),mcKey);}
+      const mail=useNative?{to:[raw.to],text:raw.text}:{to:[raw.to[0].email],text:raw.textContent};
+      assert.ok(pilotList.split(',').includes(mail.to[0]));
+      if(mail.to[0]==='failed@example.test')return MFResponse.json({error:'reject'},{status:429});
+      messages.push(mail);
+      const code=/\n(\d{6})\n/.exec(mail.text)?.[1];
+      if(code)inbox.set(mail.to[0],code);
+      return MFResponse.json({messageId:'mock-'+secret()},{status:useBrevo?201:200});
+    }
     if(url.hostname==='api.resend.com'){
+      assert.equal(useMcMail||useNative||useBrevo,false);
       const mail=await req.json();
       messages.push(mail);
       const code=/\n(\d{6})\n/.exec(mail.text)?.[1];
@@ -57,6 +93,7 @@ try{
     await testPass({call,db});
     await tests({call,dispatch,url});
     await testOAuth();
+    if(useNative||useBrevo)await testMailGuard(call,db);
   }
 }finally {await mf.dispose()}
 
@@ -166,10 +203,15 @@ async function testOAuth(){
     assert.deepEqual(await wait.json(),{pending:true});
     const consent=await run(browser.pathname+browser.search);
     assert.equal(consent.status,200);
+    const formPolicy=consent.headers.get('Content-Security-Policy').split(';').find(x=>x.trim().startsWith('form-action ')).trim();
+    assert.equal(formPolicy,provider==='google' ? "form-action 'self' https://accounts.google.com" : "form-action 'self' https://login.microsoftonline.com https://login.live.com");
+    assert.equal((await run('/v1/oauth/continue'+browser.search,null,{'Sec-Fetch-Site':'cross-site'})).status,403);
     const redirect=await run('/v1/oauth/continue'+browser.search,null,{'Sec-Fetch-Site':'same-origin'});
     assert.equal(redirect.status,302);
     const auth=new URL(redirect.headers.get('Location')),cookie=redirect.headers.get('Set-Cookie').split(';')[0];
+    assert.equal(auth.origin,provider==='google'?'https://accounts.google.com':'https://login.microsoftonline.com');
     assert.equal(auth.searchParams.get('code_challenge_method'),'S256');
+    assert.equal((await run(browser.pathname+browser.search)).status,401);
     const callback='/v1/oauth/callback/'+provider+'?code=fake&state='+auth.searchParams.get('state');
     const bad=await run(callback);
     assert.equal(bad.status,400);
@@ -244,4 +286,32 @@ async function testPass({call,db}) {
   for(let i=6;i<60;i++) await call('orbit/login',{key:secret()},null,401);
   await call('orbit/login',{key:first.key},null,429);
   console.log('PASS Orbit Pass registration, credential storage, restore, invalid key, bans and independent IP limits');
+}
+
+async function testMailGuard(call,db) {
+  const before=messages.length,oldCalls=outboundCalls;
+  await call('email/start',{email:'outside@example.test'},null,403);
+  assert.equal(messages.length,before);assert.equal(outboundCalls,oldCalls);
+  await db.prepare('DELETE FROM limits').run();
+  await call('email/start',{email:'failed@example.test'},null,502);
+  const invalidCode=await db.prepare('SELECT count(*) AS n FROM otp').first();
+  assert.equal(invalidCode.n,0);
+  const queued=await call('email/start',{email:'lockout@example.test'});
+  assert.equal(queued.status,'queued');
+  await call('email/start',{email:'lockout@example.test'},null,429);
+  const code=inbox.get('lockout@example.test');
+  const wrong=code==='000000'?'111111':'000000';
+  for(let i=0;i<5;i++)await call('email/verify',{email:'lockout@example.test',code:wrong},null,401);
+  await call('email/verify',{email:'lockout@example.test',code},null,401);
+  await call('email/start',{email:'expired@example.test'});
+  await db.prepare('UPDATE otp SET expires=0').run();
+  await call('email/verify',{email:'expired@example.test',code:inbox.get('expired@example.test')},null,401);
+  await db.prepare('DELETE FROM limits').run();
+  const seconds=86400, expires=(Math.floor(Date.now()/1000/seconds)+1)*seconds;
+  const key=createHash('sha256').update('mail-global-day|'+expires).digest('hex');
+  await db.prepare('INSERT INTO limits(key,hits,expires) VALUES(?,?,?)').bind(key,100,expires).run();
+  const previous=outboundCalls;
+  await call('email/start',{email:'lockout@example.test'},null,429);
+  assert.equal(outboundCalls,previous);
+  console.log('PASS pilot recipient scope, failed-delivery OTP rollback, rate limits, 5-attempt lockout, expiry, global daily budget');
 }

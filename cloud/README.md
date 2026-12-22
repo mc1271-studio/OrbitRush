@@ -14,6 +14,8 @@ npm run deploy -- --custom --dry-run
 
 测试使用 Miniflare 运行 workerd、D1 与 Durable Objects。测试客户端通过环回网络建立 WebSocket。Google、Microsoft 和 Resend 的上游响应由测试隔离层模拟，测试不会向真实邮箱发信。正式入口不包含固定验证码或测试登录。执行 `npm run dev:fixture` 可启动仅绑定 127.0.0.1:18771 的独立测试实例，模拟验证码只显示于该测试终端。禁止将该实例暴露到互联网。
 
+邮件配置与限制见 [MAIL-PROVIDERS.md](MAIL-PROVIDERS.md)，验证记录见 [MAIL-TESTS.txt](MAIL-TESTS.txt)。
+
 ## 首次部署
 
 1. 在 Cloudflare 中选择拥有 mc1271.dpdns.org 的账号。确认 `orbitrush-api` 这个 Worker 名称和 `orbitrush` 这个 D1 名称未被其他业务占用。为专用的 API token 仅分配该账号和该区域所需的 Workers、D1、定时任务、域名绑定和 DNS 读取权限。保持已存在站点、路由、DNS、证书不变。
@@ -52,3 +54,4 @@ Google Web 应用需添加回调 `https://play.mc1271.dpdns.org/v1/oauth/callbac
 - `POST /v1/feedback` 仅接受登录用户的 message，限 2000 字。返回成功表示邮件服务已接收。举报调用 `POST /v1/report`，传目标 id 字段 target 和 reason。管理员使用独立 Bearer 密钥调用 `GET /v1/admin/reports`，按倒序每页 100 条，可加 `?before=上一页末条编号`。管理员调用 `POST /v1/admin/ban`，发送 target 和布尔值 banned。解封发送 false。封禁立即影响后续账号请求，已连接的房间每 15 秒重新核验。封禁不影响游客离线或局域网。
 - `/v1/race?level=0&difficulty=1&region=auto` 通过 WSS 握手的 Authorization 头传递 Bearer 会话。按区域、航线、难度分池。auto、apac、weur、enam 独立排队。自动模式为共享池，指定区域时创建 Durable Object 会向 Cloudflare 提供区域偏好，具体落点与延迟取决于平台、双方网络和距离。两人进入后等待 8 秒，满 8 人立即开始，新增玩家进入下一房间。单人候场上限 3 分钟。客户端约每秒 10 次发送状态，并定期发送 ping。比赛采用客户端模拟和对手快照，服务器限制坐标、资源编号和速率，未实现权威物理或付费竞技反作弊。
 - 客户端、WebSocket 和管理工具均不可接收任意网络目标作为登录页面。更换域名时要同步更新客户端编译参数、服务端 PUBLIC_ORIGIN、两个应用的回调与管理工具目标。
+

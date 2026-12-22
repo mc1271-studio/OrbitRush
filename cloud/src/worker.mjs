@@ -1,4 +1,4 @@
-import {bearer,bodyOf,digest,expect,hasMail,HttpError,json,limit,mail,now,orbitAuth,publicInfo,sha256,stmt,text,user} from './shared.mjs';
+import {bearer,bodyOf,digest,expect,feedbackAvailable,hasMail,HttpError,json,limit,mail,mailBudget,now,orbitAuth,publicInfo,sha256,stmt,text,user} from './shared.mjs';
 import {configured,emailAuth,oauth} from './auth.mjs';
 import {race} from './race.mjs';
 export {MatchPool,RaceRoom} from './race.mjs';
@@ -35,7 +35,7 @@ async function handle(req,env) {
   if(method==='GET' && path==='/v1/health') {
     return json({ok:true,orbit:true,email:hasMail(env) && !!(env.OTP_SECRET?.length>=32),
       google:configured(env,'google',url.origin),microsoft:configured(env,'microsoft',url.origin),
-      feedback:hasMail(env)&&!!env.FEEDBACK_TO});
+      feedback:feedbackAvailable(env)});
   }
   const data=(method==='PUT'||method==='POST')?await bodyOf(req):{};
   if(method==='POST' && (path==='/v1/orbit/register'||path==='/v1/orbit/login')) return orbitAuth(env,ip,path,data);
@@ -74,12 +74,14 @@ async function handle(req,env) {
     return json(row);
   }
   if(method==='POST' && path==='/v1/feedback') {
+    expect(feedbackAvailable(env),503,'email_unavailable');
     const message=text(data.message,2000);
     await limit(env,'feedback:'+pilot.id,3,3600);
     await limit(env,'feedback-ip:'+ip,20,3600);
+    await mailBudget(env,'feedback');
     await mail(env,env.FEEDBACK_TO,'[Orbit Rush 1.2] Player feedback',
-      'Player ID: '+pilot.id+'\nDisplay name: '+pilot.name+'\n\n'+message);
-    return json({ok:true});
+      'Player ID: '+pilot.id+'\nDisplay name: '+pilot.name+'\n\n'+message,{template:'feedback',text:'Player ID: '+pilot.id+'\nDisplay name: '+pilot.name+'\n\n'+message});
+    return json({ok:true,status:'queued'});
   }
   if(method==='POST' && path==='/v1/report') {
     const target=data.target, reason=text(data.reason,500);
