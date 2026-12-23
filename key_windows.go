@@ -43,10 +43,13 @@ type orbitBlob struct {
 // No CRYPTPROTECT_LOCAL_MACHINE flag: only the current Windows user can
 // decrypt this record. Entropy scopes the format to this application.
 func orbitDPAPI(proc *syscall.LazyProc, input []byte) ([]byte, error) {
+	return orbitScopedDPAPI(proc, input, "MC1271/OrbitRush/account-key/v1")
+}
+func orbitScopedDPAPI(proc *syscall.LazyProc, input []byte, purpose string) ([]byte, error) {
 	if len(input) < 1 || len(input) > maxOrbitRecord {
 		return nil, errOrbitRecord
 	}
-	entropy := []byte("MC1271/OrbitRush/account-key/v1")
+	entropy := []byte(purpose)
 	source := orbitBlob{uint32(len(input)), &input[0]}
 	scope := orbitBlob{uint32(len(entropy)), &entropy[0]}
 	var out orbitBlob

@@ -204,6 +204,7 @@ func (g *Game) openHub() {
 		g.enterDesk(PilotHub)
 	} else {
 		g.enterDesk(Welcome)
+		g.resumeRememberedSession()
 	}
 }
 func (g *Game) deskAction(i, dir int) {

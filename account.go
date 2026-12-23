@@ -16,7 +16,7 @@ import (
 )
 
 // Override only at build time with -X main.serviceOrigin=... . No API keys or
-// provider secrets belong in the public binary. A session lives only in RAM.
+// provider secrets belong in the public binary.
 var serviceOrigin = "https://play.mc1271.dpdns.org"
 var validID = regexp.MustCompile("^[A-Za-z0-9_-]{1,96}$")
 
@@ -34,10 +34,11 @@ type CloudReply struct {
 	Save                           json.RawMessage
 }
 type cloudResult struct {
-	services   ServiceFlags
-	kind, fail string
-	data       CloudReply
-	profile    Profile
+	services    ServiceFlags
+	kind, fail  string
+	sessionHash string
+	data        CloudReply
+	profile     Profile
 }
 type pilotFile struct {
 	Revision int64
@@ -326,10 +327,10 @@ func (g *Game) attachUser(x CloudReply) {
 	}
 	g.enterDesk(ProfilePage)
 }
-func (g *Game) signOut() {
+func (g *Game) signOut() bool {
 	d := &g.desk
 	if !g.logged() {
-		return
+		return true
 	}
 	g.stopJob()
 	g.closeOnline()
@@ -337,10 +338,15 @@ func (g *Game) signOut() {
 		g.cachePilot()
 	}
 	token := d.token
+	clearOK := forgetSavedSession(g.sessionPath(), token) == nil
 	go func() { _, _ = cloudRequest(context.Background(), "POST", "logout", token, struct{}{}) }()
 	g.Profile = d.guestProfile
 	*d = cloudDesk{user: d.guestInfo, guestPath: d.guestPath}
 	g.enterDesk(Welcome)
+	if !clearOK {
+		g.notify("sessionClearError")
+	}
+	return clearOK
 }
 func (g *Game) switchAccount() {
 	if !g.logged() {
@@ -355,8 +361,8 @@ func (g *Game) switchAccount() {
 			return
 		}
 	}
-	if g.logged() {
-		g.signOut()
+	if g.logged() && !g.signOut() {
+		return
 	}
 	g.notify("switchChoose")
 }
@@ -375,6 +381,10 @@ func (g *Game) pollCloud() {
 			return
 		}
 		g.stopJob()
+		if ev.kind == "resume" {
+			g.finishRememberedSession(ev)
+			return
+		}
 		if ev.services.OK || ev.kind == "health" {
 			d.services = ev.services
 		}
@@ -401,6 +411,9 @@ func (g *Game) pollCloud() {
 			d.recovery = ""
 			d.importKey = ""
 			g.attachUser(ev.data)
+			if g.logged() {
+				g.rememberSession()
+			}
 		case "orbit-login", "orbit-import", "orbit-create":
 			secret := d.recovery
 			if ev.kind == "orbit-create" {
@@ -426,6 +439,7 @@ func (g *Game) pollCloud() {
 					g.notify("localKeyError")
 				}
 			}
+			g.rememberSession()
 		case "sendCode":
 			d.code = ""
 			g.selected = 2

@@ -169,6 +169,7 @@ func (g *Game) Update(in Input) {
 			if g.firstVisit {
 				g.firstVisit = false
 				g.enterDesk(Welcome)
+				g.resumeRememberedSession()
 			} else {
 				g.enter(Home)
 			}

@@ -1,4 +1,4 @@
-# 星环疾航 · Orbit Rush 1.2.2
+# 星环疾航 · Orbit Rush 1.2.3
 
 MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心、云存档和 2 至 8 人公网竞速，机库扩充到 10 架飞机和 18 款涂装。
 
@@ -10,7 +10,7 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心�
 
 邮箱登录采用 Cloudflare 免费试用，仅允许已核验邮箱；Google 测试用户与 Microsoft 组织账户可能受各自授权限制。
 
-游戏面向 Windows 10 和 Windows 11 的 64 位 x86 电脑。直接双击 OrbitRush-1.2.2.exe，单人和局域网不需要账号或额外运行库。选择「Orbit ID」可直接注册并连接 [公网服务](https://play.mc1271.dpdns.org/v1/health)。邮箱注册、发送建议和第三方登录需运营方另行启用。源码默认生成未签名程序。
+游戏面向 Windows 10 和 Windows 11 的 64 位 x86 电脑。直接双击 OrbitRush-1.2.3.exe，单人和局域网不需要账号或额外运行库。选择「Orbit ID」可直接注册并连接 [公网服务](https://play.mc1271.dpdns.org/v1/health)。邮箱注册、发送建议和第三方登录需运营方另行启用。源码默认生成未签名程序。
 
 首次启动会播放 MC1271 STUDIO 的 10 秒片头。按回车可跳过，选择「立即游玩」后，再按两次回车即可在第一条航线起飞。飞行时让白点对准蓝色星环，指引线变绿表示已对准。按住空格可自动瞄准前方目标。红色激光靠升降躲避，绿色十字能修复机体。
 
@@ -37,7 +37,7 @@ MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心�
 - 片头之后可以选择「立即游玩」，也可以设置本地名字与头像。游客进度只在本机。进入菜单后点上方头像，随时可以登录。输入框按 Delete 清空，Backspace 删除一个字符，Tab 切换，回车提交。名字最多 24 个字符，可使用空格，提供 12 个预设头像。
 - 选择「Orbit ID」→「创建 Orbit 账号」，设定公开名字和头像。游戏用 Windows 当前用户的 DPAPI 在本机加密保存登录密钥。下次选择「登录本机账号」即可。请在飞行员中心进入「Orbit ID」→「显示密钥」，将两行合计 64 个字符依次保存到密码管理器。不要发给其他人或在录屏时显示。服务端无法找回丢失的密钥。
 - 换电脑后用「在此设备导入」输入密钥，或主动点击粘贴并登录。导入会更换本机默认账号，请先保存旧密钥。退出后本机的加密记录仍可用于登录。只在个人 Windows 账户下使用此功能。
-- 服务启用邮箱后，在「邮箱登录或注册」输入邮箱，获取 6 位验证码并提交。首次验证会创建账号。也可选择 Google 或 Microsoft，授权完成后切回游戏。四种方式使用独立账号，请始终使用同一种方式登录。退出后须重新验证，令牌只保留在本次运行内存中。
+- 服务启用邮箱后，在「邮箱登录或注册」输入邮箱，获取 6 位验证码并提交。首次验证会创建账号。也可选择 Google 或 Microsoft，授权完成后切回游戏。四种方式使用独立账号，请始终使用同一种方式登录。正常关闭并重新打开游戏后，将使用当前 Windows 用户 DPAPI 加密保存的会话自动验证并恢复原账号；服务器会话最长30天，过期、封禁、主动退出或切换账号时不会自动登录旧会话。联网失败时保留加密记录，仍可选择离线游戏。请勿在共用 Windows 用户下保存会话。
 - 新账号拥有独立的初始进度和设置，不继承游客或其他账号存档。已有账号恢复自己的进度。在飞行员中心选择切换账户，确认后回到登录方式选择页，保存失败时会阻止切换。游客档与各账号的本地缓存彼此独立。游客存档沿用 1.1 的 pilot.json。账号缓存放在同级 accounts 目录。旧版不会识别新增飞机与涂装，升级前建议保留备份。
 - 起飞、结算、购买、装备和修改设置时本地保存，并在后台同步。云存档保存长期进度，不支持在另一台设备接续半途的战斗。掉线会保留待上传记录，自动重试。发生多端冲突时在飞行员中心选择「重新同步」，保留本机或云端副本，另一份另存为 .bak。等到「已同步」再关闭游戏或切换设备。
 - 同一房间的玩家可看到公开名字、游戏标识和头像。请勿使用敏感信息作为公开名字。飞行员中心支持反馈建议和举报上局对手，邮件服务启用后，建议会转交工作室邮箱，举报只交由管理员查看。输入 3 至 240 字。后台处理说明见 admin 目录。
@@ -104,14 +104,14 @@ $env:GOOS = "windows"
 $env:GOARCH = "amd64"
 $env:CGO_ENABLED = "0"
 go test -mod=vendor -count=1 ./...
-go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.2.exe .
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.3.exe .
 ```
 
 在 Linux amd64 上交叉编译时运行下列命令。
 
 ```bash
 go test -mod=vendor -count=1 ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.2.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o dist/OrbitRush-1.2.3.exe .
 ```
 
 ### 引擎和代码导航
@@ -146,7 +146,7 @@ Orbit 3D 用 Go 实现向量、相机、近裁剪、三角形光栅化、深度�
 - `go test -race -count=1 ./...` 可在支持 Go 并发检测且具备 C 工具链的开发环境中检查协程。网络测试仅使用回环地址和内存连接，不需要局域网对手。
 
 - 若要运行完整本地集成测试，先进入 cloud 运行 npm ci 和 npm test。回到项目根目录，执行 sh cloud/test-client.sh，在隔离的本地服务上启动 8 个客户端。需要 Node.js 24、Go 和 POSIX shell。
-- 可运行 Windows PowerShell 中的 `./buildtools/Sign-Windows.ps1 -InputFile ./dist/OrbitRush-1.2.2.exe` 调用电脑证书库中的代码签名证书。需要可用的私钥和时间戳服务，脚本会验证签名并保留原始文件。
+- 可运行 Windows PowerShell 中的 `./buildtools/Sign-Windows.ps1 -InputFile ./dist/OrbitRush-1.2.3.exe` 调用电脑证书库中的代码签名证书。需要可用的私钥和时间戳服务，脚本会验证签名并保留原始文件。
 
 ### 字体与素材
 

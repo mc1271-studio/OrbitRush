@@ -1,4 +1,4 @@
-# Orbit Rush 1.2.2 运营配置与验收
+# Orbit Rush 1.2.3 运营配置与验收
 
 这份清单供 MC1271 STUDIO 运营者和受托的密码管理工具使用。玩家只需游戏 EXE。运营配置和账号密码不要随游戏分发。请在受信任的设备上登录，使用系统凭据库和服务商的安全表单，不要把令牌、私钥、验证码、恢复密钥或整个配置文件发到聊天、问题区或代码仓库。
 
@@ -39,9 +39,9 @@ Windows x64 安装 Go 1.24.2 或兼容的新版本后，在源码根目录运行
 ```powershell
 .\Build-Windows.cmd --no-pause
 .\admin\Build-Admin.cmd
-.\buildtools\Sign-Windows.ps1 -InputFile .\dist\OrbitRush-1.2.2.exe
+.\buildtools\Sign-Windows.ps1 -InputFile .\dist\OrbitRush-1.2.3.exe
 .\buildtools\Sign-Windows.ps1 -InputFile .\admin\OrbitAdmin-1.2.2.exe
-Get-AuthenticodeSignature .\dist\signed\OrbitRush-1.2.2.exe, .\admin\signed\OrbitAdmin-1.2.2.exe | Select-Object Path,Status
+Get-AuthenticodeSignature .\dist\signed\OrbitRush-1.2.3.exe, .\admin\signed\OrbitAdmin-1.2.2.exe | Select-Object Path,Status
 ```
 
 - 确认两份签名状态都是 Valid。管理端供工作室内部使用。
