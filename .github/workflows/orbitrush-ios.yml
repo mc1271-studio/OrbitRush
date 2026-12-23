@@ -23,8 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 2 --proto '=https' --proto-redir '=https' https://github.com/mc1271-studio/OrbitRush/releases/download/v1.3.0/OrbitRush-1.3.0-Source.zip -o orbitrush-public-source.zip
-          printf '%s
-' '6db86e78783e5b28a8578c09277d81c67ba3a1eaa77c5524d3e10cabbde216c6  orbitrush-public-source.zip' '86c6936098046a3f6811ceaf888b89dc2d2b8c86a521376748ef9c8046b2d859  OrbitRush-1.3.0-iOS-Overlay.zip' | shasum -a 256 -c -
+          printf '%s\n' '6db86e78783e5b28a8578c09277d81c67ba3a1eaa77c5524d3e10cabbde216c6  orbitrush-public-source.zip' '86c6936098046a3f6811ceaf888b89dc2d2b8c86a521376748ef9c8046b2d859  OrbitRush-1.3.0-iOS-Overlay.zip' | shasum -a 256 -c -
           unzip -qo orbitrush-public-source.zip
           unzip -qo OrbitRush-1.3.0-iOS-Overlay.zip -d OrbitRush-1.3.0
           xcodebuild -version
