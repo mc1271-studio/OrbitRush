@@ -1,0 +1,83 @@
+name: OrbitRush iOS candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios/1.3.0-candidate']
+    paths: ['.github/workflows/orbitrush-ios.yml', 'OrbitRush-1.3.0-iOS-Overlay.zip']
+permissions:
+  contents: read
+jobs:
+  apple-build:
+    if: github.ref == 'refs/heads/ios/1.3.0-candidate'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.2'
+          cache: false
+      - name: Recover hash-verified 1.3.0 source and iOS overlay
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --proto '=https' --proto-redir '=https' https://github.com/mc1271-studio/OrbitRush/releases/download/v1.3.0/OrbitRush-1.3.0-Source.zip -o orbitrush-public-source.zip
+          printf '%s
+' '6db86e78783e5b28a8578c09277d81c67ba3a1eaa77c5524d3e10cabbde216c6  orbitrush-public-source.zip' '86c6936098046a3f6811ceaf888b89dc2d2b8c86a521376748ef9c8046b2d859  OrbitRush-1.3.0-iOS-Overlay.zip' | shasum -a 256 -c -
+          unzip -qo orbitrush-public-source.zip
+          unzip -qo OrbitRush-1.3.0-iOS-Overlay.zip -d OrbitRush-1.3.0
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          go version
+      - name: Build iPhone device app and inspect its Mach-O
+        working-directory: OrbitRush-1.3.0
+        run: |
+          set -euo pipefail
+          export LOG="$RUNNER_TEMP/orbit-artifacts"
+          mkdir -p "$LOG"
+          xcodebuild -project ios/OrbitRush.xcodeproj -scheme OrbitRush -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/orbit-device" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | tee "$LOG/iPhone-build.log"
+          app="$RUNNER_TEMP/orbit-device/Build/Products/Release-iphoneos/OrbitRush.app"
+          test -f "$app/OrbitRush"
+          test ! -e "$app/embedded.mobileprovision"
+          file "$app/OrbitRush" | tee "$LOG/iPhone-MachO.txt"
+          grep -Eq 'Mach-O .*arm64' "$LOG/iPhone-MachO.txt"
+          xcrun vtool -show-build "$app/OrbitRush" | tee -a "$LOG/iPhone-MachO.txt"
+          grep -Eq 'platform[[:blank:]]+IOS[[:blank:]]*$' "$LOG/iPhone-MachO.txt"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$LOG/OrbitRush-1.3.0-iPhone-Unsigned-App.zip"
+          stage="$(mktemp -d)"
+          mkdir "$stage/Payload"
+          ditto "$app" "$stage/Payload/OrbitRush.app"
+          (cd "$stage"; zip -qry "$LOG/OrbitRush-1.3.0-iPhone-UNSIGNED.ipa" Payload)
+          unzip -Z1 "$LOG/OrbitRush-1.3.0-iPhone-UNSIGNED.ipa" | grep -Fx 'Payload/OrbitRush.app/OrbitRush'
+          (cd "$LOG"; shasum -a 256 *.ipa *.zip > SHA256SUMS.txt)
+      - name: Build simulator app and launch the native entry point
+        working-directory: OrbitRush-1.3.0
+        run: |
+          set -euo pipefail
+          LOG="$RUNNER_TEMP/orbit-artifacts"
+          xcodebuild -project ios/OrbitRush.xcodeproj -scheme OrbitRush -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/orbit-simulator" ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO build | tee "$LOG/Simulator-build.log"
+          app="$RUNNER_TEMP/orbit-simulator/Build/Products/Debug-iphonesimulator/OrbitRush.app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$LOG/OrbitRush-1.3.0-iOS-Simulator-App.zip"
+          device="$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name|startswith("iPhone"))][0].udid // empty')"
+          test -n "$device"
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl status_bar "$device" clear || true
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" org.mc1271.orbitrush.ios --smoke
+          for n in {1..24}; do
+            xcrun simctl spawn "$device" log show --last 2m --predicate 'eventMessage CONTAINS "ORBIT_IOS_SMOKE_OK"' --style compact > "$LOG/Simulator-smoke.txt"
+            if grep -q 'ORBIT_IOS_SMOKE_OK scene=' "$LOG/Simulator-smoke.txt"; then break; fi
+            sleep 2
+          done
+          grep 'ORBIT_IOS_SMOKE_OK scene=' "$LOG/Simulator-smoke.txt"
+          xcrun simctl io "$device" screenshot "$LOG/OrbitRush-iOS-Simulator.png"
+      - name: Upload unsigned builds and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbitrush-ios-build-evidence
+          path: ${{ runner.temp }}/orbit-artifacts/
+          retention-days: 7
