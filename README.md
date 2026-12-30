@@ -1,3 +1,11 @@
+# 星环疾航 · OrbitRush 1.3.0
+
+**当前正式发行版：** [Windows x64/x86/ARM64 与 Android 8+ 下载及完整源码](https://github.com/mc1271-studio/OrbitRush/releases/tag/v1.3.0)。[iOS 开发者预览 IPA](https://github.com/mc1271-studio/OrbitRush/releases/tag/v1.3.0-ios-unsigned.1) 保持原版。
+
+1.3.0 增加好友、无尽联机、云端积分、头像、跨平台更新与更远的玩家可见距离。下载对应设备架构的包；完整 1.3.0 源码在发行版的命名 Source ZIP。下方为 main 分支的既有 1.2.3 文档，旧命令和玩法细节以该版本为准。
+
+---
+
 # 星环疾航 · Orbit Rush 1.2.3
 
 MC1271 STUDIO 的 Windows x64 飞行街机游戏。本次加入飞行员中心、云存档和 2 至 8 人公网竞速，机库扩充到 10 架飞机和 18 款涂装。
